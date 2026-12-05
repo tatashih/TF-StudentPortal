@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TATA FLOW｜分潤工作台 v6</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap');
+
+  :root {
+    --cream: #faf8f5; --warm-white: #f5f0e8; --gold: #c9a96e; --gold-light: #e8d5b0;
+    --dark: #2a2118; --mid: #5a4a3a; --light: #8a7a6a; --border: #ddd5c5;
+    --red: #c0392b; --green: #27ae60; --blue: #2980b9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans TC', sans-serif; background: var(--cream); color: var(--dark); min-height: 100vh; }
+
+  /* LOGIN */
+  #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; background: linear-gradient(160deg, #faf8f5 0%, #f0e8d8 100%); }
+  .brand-logo { font-family: 'Noto Serif TC', serif; font-size: 2rem; font-weight: 700; letter-spacing: 0.15em; color: var(--dark); margin-bottom: 0.25rem; }
+  .brand-sub { font-size: 0.75rem; letter-spacing: 0.3em; color: var(--light); text-transform: uppercase; margin-bottom: 3rem; }
+  .login-card { background: white; border: 1px solid var(--border); padding: 2.5rem 2rem; width: 100%; max-width: 360px; box-shadow: 0 8px 40px rgba(42,33,24,0.08); }
+  .login-card h2 { font-family: 'Noto Serif TC', serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--mid); text-align: center; letter-spacing: 0.05em; }
+
+  .field { margin-bottom: 1rem; }
+  .field label { display: block; font-size: 0.75rem; letter-spacing: 0.1em; color: var(--light); margin-bottom: 0.4rem; }
+  .field input, .field select { width: 100%; border: 1px solid var(--border); padding: 0.65rem 0.85rem; font-family: 'Noto Sans TC', sans-serif; font-size: 0.9rem; color: var(--dark); background: var(--cream); outline: none; transition: border-color 0.2s; }
+  .field input:focus, .field select:focus { border-color: var(--gold); }
+
+  .btn-primary { width: 100%; background: var(--dark); color: white; border: none; padding: 0.8rem; font-family: 'Noto Sans TC', sans-serif; font-size: 0.9rem; letter-spacing: 0.1em; cursor: pointer; margin-top: 0.5rem; transition: background 0.2s; }
+  .btn-primary:hover { background: var(--mid); }
+  .error-msg { color: var(--red); font-size: 0.8rem; text-align: center; margin-top: 0.75rem; }
+
+  /* APP */
+  #app-screen { display: none; }
+  .top-bar { background: var(--dark); padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+  .top-bar .brand { color: white; font-family: 'Noto Serif TC', serif; font-size: 1rem; letter-spacing: 0.1em; }
+  .top-bar .user-info { color: var(--gold-light); font-size: 0.8rem; display: flex; align-items: center; gap: 1rem; }
+  .btn-logout { color: var(--gold-light); background: none; border: 1px solid var(--gold); padding: 0.3rem 0.8rem; font-size: 0.75rem; cursor: pointer; font-family: 'Noto Sans TC', sans-serif; transition: all 0.2s; }
+  .btn-logout:hover { background: var(--gold); color: var(--dark); }
+
+  .tabs { display: flex; background: white; border-bottom: 1px solid var(--border); padding: 0 1.5rem; }
+  .tab { padding: 0.9rem 1.2rem; font-size: 0.85rem; color: var(--light); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; letter-spacing: 0.05em; }
+  .tab.active { color: var(--dark); border-bottom-color: var(--gold); font-weight: 500; }
+
+  .content { padding: 1.5rem; max-width: 820px; margin: 0 auto; }
+  .section-title { font-family: 'Noto Serif TC', serif; font-size: 1rem; color: var(--mid); margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); letter-spacing: 0.05em; }
+  .card { background: white; border: 1px solid var(--border); padding: 1.5rem; margin-bottom: 1.25rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .commission-preview { background: var(--warm-white); border: 1px solid var(--gold-light); padding: 1rem 1.25rem; margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+  .commission-preview .label { font-size: 0.8rem; color: var(--light); }
+  .commission-preview .amount { font-family: 'Noto Serif TC', serif; font-size: 1.5rem; color: var(--gold); font-weight: 600; }
+
+  .btn-submit { background: var(--gold); color: var(--dark); border: none; padding: 0.85rem 2rem; font-family: 'Noto Serif TC', serif; font-size: 0.95rem; letter-spacing: 0.1em; cursor: pointer; transition: all 0.2s; font-weight: 600; }
+  .btn-submit:hover { background: var(--dark); color: white; }
+  .btn-submit:disabled { background: #ccc; color: #999; cursor: not-allowed; }
+  .btn-secondary { background: white; color: var(--mid); border: 1px solid var(--border); padding: 0.7rem 1.4rem; font-family: 'Noto Sans TC', sans-serif; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--dark); }
+  .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; align-items: center; }
+
+  /* SUMMARY */
+  .summary-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+  @media (max-width: 520px) { .summary-cards { grid-template-columns: 1fr 1fr; } }
+  .summary-card { background: white; border: 1px solid var(--border); padding: 1rem; }
+  .summary-card .s-label { font-size: 0.72rem; color: var(--light); letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+  .summary-card .s-value { font-family: 'Noto Serif TC', serif; font-size: 1.3rem; font-weight: 600; color: var(--dark); }
+  .summary-card .s-unit { font-size: 0.75rem; color: var(--light); }
+
+  /* RECORDS */
+  .month-group { margin-bottom: 1.5rem; }
+  .month-header { display: flex; justify-content: space-between; align-items: center; background: var(--warm-white); border: 1px solid var(--border); padding: 0.75rem 1rem; cursor: pointer; }
+  .month-header:hover { background: #ede8dc; }
+  .month-header .mh-left { display: flex; align-items: center; gap: 1rem; }
+  .month-header .mh-title { font-family: 'Noto Serif TC', serif; font-size: 0.95rem; font-weight: 600; color: var(--dark); }
+  .month-header .mh-stats { font-size: 0.78rem; color: var(--light); }
+  .month-header .mh-total { font-family: 'Noto Serif TC', serif; font-size: 1rem; color: var(--green); font-weight: 600; }
+  .month-header .mh-chevron { color: var(--light); font-size: 0.8rem; transition: transform 0.2s; }
+  .month-header.open .mh-chevron { transform: rotate(180deg); }
+
+  .month-body { display: none; border: 1px solid var(--border); border-top: none; }
+  .month-body.open { display: block; }
+
+  .month-actions { padding: 0.75rem 1rem; background: #fdfaf6; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .month-actions .ma-info { font-size: 0.8rem; color: var(--mid); }
+  .btn-gen-report { background: var(--dark); color: white; border: none; padding: 0.45rem 1.1rem; font-family: 'Noto Serif TC', serif; font-size: 0.82rem; cursor: pointer; letter-spacing: 0.05em; transition: all 0.2s; }
+  .btn-gen-report:hover { background: var(--gold); color: var(--dark); }
+
+  .records-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .records-table th { background: var(--warm-white); border: 1px solid var(--border); padding: 0.55rem 0.8rem; text-align: left; font-weight: 500; color: var(--mid); white-space: nowrap; }
+  .records-table td { border: 1px solid var(--border); padding: 0.55rem 0.8rem; color: var(--dark); vertical-align: middle; }
+  .records-table tr:hover td { background: #faf8f5; }
+  .records-table .btn-delete-rec { background: none; border: 1px solid #f1948a; padding: 0.15rem 0.55rem; font-size: 0.72rem; cursor: pointer; color: var(--red); transition: all 0.2s; white-space: nowrap; }
+  .records-table .btn-delete-rec:hover { background: var(--red); color: white; }
+  .empty-state { text-align: center; padding: 3rem; color: var(--light); font-size: 0.9rem; }
+
+  /* 手機版表格優化 */
+  @media (max-width: 600px) {
+    .records-table { font-size: 0.75rem; }
+    .records-table th, .records-table td { padding: 0.4rem 0.45rem; }
+    /* 手機隱藏分潤% 欄（可從分潤金額推算）*/
+    .records-table th:nth-child(5), .records-table td:nth-child(5) { display: none; }
+    .month-header { flex-direction: column; align-items: flex-start; gap: 0.3rem; padding: 0.65rem 0.85rem; }
+    .month-header .mh-left { flex-direction: column; gap: 0.2rem; }
+    .month-actions { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .tab { padding: 0.75rem 0.8rem; font-size: 0.78rem; }
+    .content { padding: 1rem 0.75rem; }
+    .card { padding: 1rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .btn-row { flex-direction: column; }
+    .btn-submit, .btn-secondary { width: 100%; text-align: center; }
+    .summary-cards { grid-template-columns: 1fr 1fr; }
+    .report-toolbar { flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+    .report-toolbar-btns { flex-wrap: wrap; }
+  }
+
+
+  .status-badge { display: inline-block; padding: 0.12rem 0.5rem; font-size: 0.7rem; letter-spacing: 0.04em; }
+  .status-待審核 { background: #fef9e7; color: #b7950b; border: 1px solid #f9e79f; }
+  .status-已核准 { background: #eafaf1; color: #1e8449; border: 1px solid #a9dfbf; }
+  .status-已放款 { background: #eaf3fb; color: #1a5276; border: 1px solid #a9cce3; }
+  .status-退回 { background: #fdedec; color: #922b21; border: 1px solid #f1948a; }
+
+  /* LOADING */
+  .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(42,33,24,0.5); z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 1rem; }
+  .loading-overlay.show { display: flex; }
+  .spinner { width: 36px; height: 36px; border: 3px solid rgba(201,169,110,0.3); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: white; font-size: 0.9rem; letter-spacing: 0.05em; }
+
+  /* MODAL */
+  #report-modal { display: none; position: fixed; inset: 0; background: rgba(42,33,24,0.6); z-index: 100; overflow-y: auto; padding: 1rem; }
+  .report-wrapper { background: white; max-width: 700px; margin: 2rem auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .report-toolbar { background: var(--dark); padding: 0.8rem 1.2rem; display: flex; justify-content: space-between; align-items: center; }
+  .report-toolbar span { color: var(--gold-light); font-size: 0.85rem; }
+  .report-toolbar-btns { display: flex; gap: 0.5rem; }
+  .btn-print { background: var(--gold); color: var(--dark); border: none; padding: 0.4rem 1rem; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+  .btn-close-modal { background: none; color: white; border: 1px solid rgba(255,255,255,0.3); padding: 0.4rem 0.8rem; font-size: 0.8rem; cursor: pointer; }
+
+  /* LABOR DOC */
+  .labor-doc { padding: 1.5rem 2rem; font-family: '標楷體', 'DFKai-SB', 'BiauKai', serif; font-size: 13px; line-height: 1.5; color: #000; }
+  .labor-doc h1 { text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 0.3rem; letter-spacing: 0.1em; }
+  .labor-doc .sub-title { text-align: center; font-size: 13px; margin-bottom: 1rem; color: #444; }
+  .labor-doc .info-table { width: 100%; border-collapse: collapse; margin-bottom: 0.6rem; }
+  .labor-doc .info-table td { border: 1px solid #333; padding: 0.3rem 0.6rem; vertical-align: middle; }
+  .labor-doc .info-table input { border: none; outline: none; background: transparent; font-family: inherit; font-size: 13px; width: 100%; color: #000; }
+  .labor-doc .detail-table { width: 100%; border-collapse: collapse; margin-bottom: 0.6rem; }
+  .labor-doc .detail-table td { border: 1px solid #333; padding: 0.3rem 0.7rem; vertical-align: middle; }
+  .labor-doc .detail-table input { border: none; outline: none; background: transparent; font-family: inherit; font-size: 13px; color: #000; }
+  .labor-doc .order-list-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 12px; }
+  .labor-doc .order-list-table th { background: #f5f0e8; border: 1px solid #999; padding: 0.3rem 0.5rem; text-align: center; }
+  .labor-doc .order-list-table td { border: 1px solid #999; padding: 0.3rem 0.5rem; text-align: center; }
+  .labor-doc .order-list-table tr:last-child td { font-weight: bold; background: #faf8f5; }
+  .labor-doc .id-card-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .labor-doc .id-cell { border: 1px solid #333; padding: 0.5rem; text-align: center; min-height: 150px; height: auto; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.4rem; }
+  .labor-doc .id-cell img { max-width: 100%; max-height: 140px; width: auto; object-fit: contain; display: block; }
+
+  /* ADMIN */
+  .admin-note { background: var(--warm-white); border-left: 3px solid var(--gold); padding: 0.75rem 1rem; font-size: 0.82rem; color: var(--mid); margin-bottom: 1.25rem; line-height: 1.6; }
+  .product-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+  .product-row:last-child { border-bottom: none; }
+  .product-row .pname-input { flex: 1; border: 1px solid var(--border); padding: 0.35rem 0.5rem; font-family: 'Noto Sans TC', sans-serif; font-size: 0.88rem; color: var(--dark); background: var(--cream); outline: none; }
+  .product-row .pname-input:focus { border-color: var(--gold); }
+  .product-row input[type="number"] { width: 70px; border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: center; font-family: 'Noto Sans TC', sans-serif; font-size: 0.88rem; color: var(--dark); background: var(--cream); outline: none; }
+  .product-row input[type="number"]:focus { border-color: var(--gold); }
+  .product-row .unit { font-size: 0.8rem; color: var(--light); }
+  .agents-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 1rem; }
+  .agents-table th { background: var(--warm-white); border: 1px solid var(--border); padding: 0.55rem 0.8rem; text-align: left; color: var(--mid); font-weight: 500; }
+  .agents-table td { border: 1px solid var(--border); padding: 0.55rem 0.8rem; color: var(--dark); }
+  .agents-table input { border: none; outline: none; background: transparent; font-family: 'Noto Sans TC', sans-serif; font-size: 0.85rem; width: 100%; color: var(--dark); }
+  .agents-table input:focus { background: #faf8f5; }
+  .btn-add-row { background: none; border: 1px dashed var(--border); padding: 0.6rem; width: 100%; font-size: 0.82rem; color: var(--light); cursor: pointer; transition: all 0.2s; letter-spacing: 0.05em; margin-bottom: 1rem; }
+  .btn-add-row:hover { border-color: var(--gold); color: var(--gold); }
+  .save-indicator { font-size: 0.75rem; color: var(--green); opacity: 0; transition: opacity 0.3s; margin-left: 0.5rem; }
+  .save-indicator.show { opacity: 1; }
+  .badge { display: inline-block; background: var(--gold-light); color: var(--mid); font-size: 0.7rem; padding: 0.15rem 0.5rem; vertical-align: middle; }
+  .notion-link { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--blue); text-decoration: none; padding: 0.3rem 0.7rem; border: 1px solid #a9cce3; background: #eaf3fb; }
+  .notion-link:hover { background: #d5e8f7; }
+
+  .no-print { }
+  @media print {
+    @page {
+      margin: 10mm 12mm;
+      /* 隱藏瀏覽器預設頁首頁尾 */
+    }
+    body * { visibility: hidden; }
+    #report-modal, #report-modal * { visibility: visible; }
+    #report-modal { position: absolute; inset: 0; background: white; padding: 0; }
+    .report-toolbar { display: none; }
+    .report-wrapper { box-shadow: none; margin: 0; }
+    .no-print { display: none !important; }
+    /* 身分證放大並完整顯示 */
+    .labor-doc .id-card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0; page-break-inside: avoid; }
+    .labor-doc .id-cell { height: 160px !important; padding: 0.5rem !important; }
+    .labor-doc .id-cell img { max-width: 100% !important; max-height: 150px !important; width: auto !important; object-fit: contain !important; display: block !important; }
+  }
+
+/* v6 workspace */
+.product-row .pname-input { min-width:0; }
+.product-actions { display:flex; gap:.4rem; flex-shrink:0; }
+.product-actions .product-move { width:auto; min-height:40px; padding:.35rem .6rem; border:1px solid var(--border); background:white; color:var(--mid); font-size:14px; cursor:pointer; }
+.product-actions .product-move:disabled { cursor:default; opacity:.35; }
+@media(max-width:650px) { .product-row { flex-wrap:wrap; gap:.5rem; }.product-row .pname-input { flex:1 1 calc(100% - 105px); min-height:44px; }.product-row .prate-input { min-height:44px; }.product-row .product-actions { flex-basis:100%; justify-content:flex-end; }.product-actions .product-move { min-width:64px; } }
+
+.records-heading .btn-secondary { width:auto; flex-shrink:0; white-space:nowrap; }
+:root { --cream:#f5f6f8; --warm-white:#f4f1eb; --dark:#252825; --mid:#515952; --light:#68716b; --border:#dfe4df; --gold:#b18c4a; --gold-light:#e9ddc4; --green:#24755b; }
+body { font-size:16px; line-height:1.65; }
+button,input,select { font:inherit; } button { border-radius:8px; } button:focus-visible,.tab:focus-visible { outline:3px solid #b18c4a; outline-offset:3px; }
+button:disabled { opacity:.55; cursor:wait; }
+#login-screen { background:radial-gradient(ellipse at top,#e8eee8,transparent 65%),#f5f6f8; }
+.login-card { max-width:410px; border-radius:18px; padding:2rem; box-shadow:0 16px 60px #2031280d; }
+.brand-sub { font-size:13px; margin-bottom:2rem; }
+.field label { font-size:14px; letter-spacing:.02em; color:var(--mid); }
+.field input,.field select { min-height:46px; background:white; border-radius:8px; font-size:16px; }
+.top-bar { padding:1.15rem max(1.5rem,calc((100vw - 1120px)/2)); background:#243a30; }
+.top-bar .brand { font-weight:700; letter-spacing:.18em; }
+.top-bar .user-info { font-size:14px; }
+.tabs { padding:0 max(1rem,calc((100vw - 1120px)/2)); position:sticky; top:0; z-index:10; overflow-x:auto; }
+.tab { font-size:15px; white-space:nowrap; padding:1rem 1.2rem; }
+.tab.active { color:#244f3c; border-bottom:3px solid var(--gold); }
+.content { max-width:1168px; padding:2rem 1.5rem; }
+.workspace-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+.workspace-heading h1 { font-family:'Noto Serif TC',serif; font-size:28px; letter-spacing:.04em; }
+.workspace-heading p { color:var(--light); font-size:14px; margin-top:.3rem; }
+.eyebrow { color:#927036; font-size:12px; letter-spacing:.16em; font-weight:600; }
+.period { border:1px solid var(--border); background:white; border-radius:8px; padding:.5rem .8rem; font-size:14px; white-space:nowrap; }
+.card { border-radius:14px; padding:1.75rem; box-shadow:0 2px 8px #22362803; }
+.section-title { font-size:19px; font-weight:600; letter-spacing:.02em; }
+.summary-cards { grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
+.summary-card { border-radius:12px; padding:1.25rem; }
+.summary-card .s-label { font-size:14px; }
+.summary-card .s-value { font-family:'Noto Sans TC',sans-serif; font-size:28px; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.summary-card .s-unit { font-size:13px; }
+.summary-card:last-child { background:#243a30; border-color:#243a30; }
+.summary-card:last-child * { color:#fff; }
+.form-grid { column-gap:1.5rem; }
+.commission-preview { border-radius:10px; background:#f4f8f3; border-color:#d7e4d6; }
+.commission-preview .amount { color:var(--green); }
+.btn-submit,.btn-gen-report { background:#294f3d; color:white; font-family:inherit; letter-spacing:.02em; }
+.btn-submit:hover,.btn-gen-report:hover { background:#1a3829; color:white; }
+.btn-primary { border-radius:8px; background:#294f3d; }
+.sync-banner { padding:.8rem 1rem; border-radius:10px; border:1px solid var(--border); background:white; margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between; gap:.75rem; font-size:14px; }
+.sync-banner[data-tone="warning"] { background:#fff8e9; border-color:#e8d3a0; color:#795819; }
+.record-tools { display:grid; grid-template-columns:2fr 1fr 1fr; gap:.75rem; background:white; padding:1rem; border:1px solid var(--border); border-radius:12px; margin-bottom:1rem; }
+.record-tools .field { margin:0; }
+.record-tools .tool-actions { grid-column:1/-1; display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+#record-result { margin-left:auto; font-size:14px; color:var(--light); }
+.month-header { border-radius:10px 10px 0 0; background:white; padding:1rem; gap:.75rem; }
+.month-header .mh-title { font-size:17px; }.month-header .mh-stats,.month-actions .ma-info { font-size:14px; }
+.month-header .mh-total { font-size:18px; white-space:nowrap; }
+.month-body { background:white; border-radius:0 0 10px 10px; overflow:hidden; }
+.month-actions { background:#f8faf8; }.table-scroll { overflow-x:auto; }
+.records-table { min-width:880px; }.records-table td,.records-table th { font-size:14px; padding:.8rem .75rem; }
+.status-badge { font-size:13px; border-radius:5px; white-space:nowrap; }
+.sync-label { display:block; font-size:12px; color:#68716b; margin-top:.3rem; }.sync-label.warn { color:#956920; }
+.empty-state { background:white; border:1px dashed var(--border); border-radius:12px; padding:3rem 1rem; font-size:16px; }
+#toast { max-width:calc(100vw - 32px); font-size:14px; }
+.tax-note { background:#fff8e9; padding:.6rem; margin:.5rem 0; font-size:13px; color:#725719; }
+@media(max-width:650px) { .content { padding:1.25rem 1rem; }.card { padding:1.2rem; }.workspace-heading { align-items:flex-start; }.workspace-heading h1 { font-size:24px; }.period { font-size:12px; }.summary-cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }.summary-card { padding:1rem; }.summary-card .s-value { font-size:24px; }.record-tools { grid-template-columns:1fr 1fr; }.record-tools .field:first-child { grid-column:1/-1; }.top-bar { padding:1rem; }.top-bar .user-info { gap:.5rem; font-size:12px; }.month-header { flex-direction:column; align-items:stretch; }.month-header .mh-left { flex-direction:column; align-items:flex-start; gap:.2rem; }.form-grid { grid-template-columns:1fr; }.btn-row button { flex:1; }.sync-banner { align-items:flex-start; } }
+@media print { .workspace-heading,.sync-banner,.record-tools,.tax-note { display:none!important; } }
+
+.review-table-card {padding:0;overflow:hidden}.admin-orders-table {min-width:1000px}.admin-orders-table td {vertical-align:top}.review-row-actions {display:flex;gap:.4rem}.review-row-actions .btn-secondary {padding:.35rem .6rem;min-height:40px;white-space:nowrap}.review-reject {color:#a14732}.review-pagination {display:flex;justify-content:center;align-items:center;gap:1rem;padding:1rem;font-size:14px}.review-audit {font-size:13px;max-width:240px;word-break:break-word;margin-top:.5rem}.review-audit p {white-space:pre-wrap}#review-dialog {margin:auto;border:1px solid var(--border);border-radius:16px;padding:1.5rem;max-width:520px;width:calc(100% - 32px);color:var(--dark)}#review-dialog::backdrop {background:#172b226b}#review-dialog h2 {font-size:22px;margin-bottom:.75rem}#review-dialog-summary {margin-bottom:1rem}#review-decision-error {color:#a14732;font-size:14px}.review-hint {color:var(--light);font-size:14px}.review-pagination button {width:auto}
+
+.review-modes {display:flex;gap:.5rem;margin-bottom:.75rem;flex-wrap:wrap}.review-mode {padding:.6rem 1rem;border:1px solid var(--border);background:white;color:var(--mid);cursor:pointer;font-size:15px}.review-mode.active {background:#294f3d;color:white;border-color:#294f3d}.review-tools {grid-template-columns:1.1fr 1.7fr 1fr 1fr}.review-tools[data-mode="reports"] {grid-template-columns:1.1fr 1.7fr 1fr}@media(max-width:650px){.review-tools,.review-tools[data-mode="reports"] {grid-template-columns:1fr 1fr}.review-tools .field:nth-child(-n+2) {grid-column:1/-1}}
+
+
+.profile-uploads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1rem}.profile-upload{padding:1rem;border:1px solid var(--border);border-radius:10px;min-width:0}.profile-upload label{display:block;font-weight:500;margin-bottom:.75rem}.profile-upload img{width:100%;height:150px;object-fit:contain;margin-bottom:.5rem;background:#f5f6f8}.profile-upload img[hidden]{display:none}.profile-upload input[type=file]{max-width:100%;font-size:14px}.profile-consent{display:flex;align-items:flex-start;gap:.6rem;margin:1rem 0;font-size:14px}.profile-consent input{margin-top:.35rem;flex-shrink:0}.profile-upload canvas{width:100%;height:130px;display:block;background:white;border:1px dashed var(--border);touch-action:none;margin:.5rem 0}#payment-dialog{margin:auto;border:1px solid var(--border);border-radius:14px;padding:1.5rem;max-width:650px;width:calc(100% - 32px);color:var(--dark)}#payment-dialog::backdrop{background:#172b226b}.report-selection-bar{align-items:center;flex-wrap:wrap}.report-selection-bar .btn-secondary,.report-selection-bar .btn-submit{padding:.5rem .8rem;font-size:14px}.records-table input[type=checkbox]{width:20px;height:20px}@media(max-width:850px){.profile-uploads{grid-template-columns:1fr}.report-selection-bar .btn-row{width:100%}}
+
+#tab-admin .card:has(#agents-body){display:none}body{background:#fbf6ef}header .btn-logout{display:none}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">處理中...</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="brand-logo">TATA FLOW</div>
+  <div class="brand-sub">Commission System</div>
+  <div class="login-card">
+    <h2>分潤系統登入</h2>
+    <div class="field"><label>代理商編號</label><input type="text" id="login-id" placeholder="請輸入您的編號" autocomplete="off"></div>
+    <div class="field"><label>密碼</label><input type="password" id="login-pw" placeholder="請輸入密碼"></div>
+    <button class="btn-primary" onclick="doLogin()">登入</button>
+    <div class="error-msg" id="login-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div class="top-bar">
+    <div class="brand">TATA FLOW</div>
+    <div class="user-info">
+      <span id="user-display"></span>
+      <button class="btn-logout" onclick="doLogout()">登出</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('input')">輸入訂單</div>
+    <div class="tab" onclick="switchTab('records')">分潤紀錄 &amp; 勞報單</div>
+    <div class="tab" onclick="switchTab('profile')">我的請款資料</div>
+    <div class="tab" id="review-tab" style="display:none" onclick="switchTab('review')">訂單審核</div>
+    <div class="tab" id="project-tab" style="display:none" onclick="switchTab('project')">專案合作</div>
+    <div class="tab" id="admin-tab" style="display:none" onclick="switchTab('admin')">後台設定</div>
+  </div>
+
+  <!-- INPUT TAB -->
+  <div id="tab-input" class="content">
+    <div class="workspace-heading"><div><div class="eyebrow">COMMISSION WORKSPACE · V6</div><h1>每筆成果，清楚入帳</h1><p>新增訂單、追蹤審核，完成每月請款。</p></div><div class="period" id="current-period"></div></div>
+    <div class="sync-banner" id="sync-banner" role="status"><span id="sync-message">訂單會先儲存本機，再同步至 Google Sheet。</span><button class="btn-secondary" onclick="switchTab('records')" style="padding:.35rem .75rem;white-space:nowrap">查看紀錄</button></div>
+    <div class="summary-cards" id="summary-cards" style="display:none">
+      <div class="summary-card"><div class="s-label">本月訂單數</div><div class="s-value" id="sum-orders">0</div><div class="s-unit">筆</div></div>
+      <div class="summary-card"><div class="s-label">本月訂單總額</div><div class="s-value" id="sum-revenue">0</div><div class="s-unit">NT$</div></div>
+      <div class="summary-card"><div class="s-label">本月預估分潤</div><div class="s-value" id="sum-commission">0</div><div class="s-unit">NT$</div></div>
+      <div class="summary-card"><div class="s-label">本月可請款分潤</div><div class="s-value" id="sum-claimable">0</div><div class="s-unit">NT$ · 已核准且未申報</div></div>
+    </div>
+    <div class="card">
+      <div class="section-title">新增訂單</div>
+      <div class="form-grid">
+        <div class="field"><label>選擇產品</label>
+          <select id="order-product" onchange="updatePreview()"><option value="">— 請選擇 —</option></select>
+        </div>
+        <div class="field"><label>訂單日期</label><input type="date" id="order-date"></div>
+        <div class="field"><label>訂單編號</label><input type="text" id="order-num" placeholder="例：ORD-20250501-001"></div>
+        <div class="field"><label>訂單金額 (NT$)</label><input type="number" id="order-amount" min="1" step="1" inputmode="numeric" placeholder="0" oninput="updatePreview()"></div>
+        <div class="field"><label>備註（選填）</label><input type="text" id="order-note" placeholder="可填買家姓名等"></div>
+      </div>
+      <div class="commission-preview" id="commission-preview" style="display:none">
+        <div><div class="label">本筆應得分潤</div><div style="font-size:0.75rem;color:var(--light)" id="preview-rate"></div></div>
+        <div style="text-align:right"><div class="amount" id="preview-amount">NT$0</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-submit" id="btn-submit" onclick="submitOrder()">確認送出</button>
+        <button class="btn-secondary" onclick="clearForm()">清除</button>
+      </div>
+      <div style="font-size:0.75rem;color:var(--light);margin-top:0.75rem;">💡 輸入完當月所有訂單後，到「分潤紀錄」頁面選擇月份，一鍵生成當月勞報單</div>
+    </div>
+  </div>
+
+  <!-- RECORDS TAB -->
+  <div id="tab-records" class="content" style="display:none">
+    <div class="records-heading" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:1rem;">
+      <div class="section-title" style="margin-bottom:0;border:none;padding-bottom:0;">分潤紀錄 &amp; 勞報單</div>
+      <button class="btn-secondary" onclick="loadMyRecords()" style="padding:0.4rem 1rem;font-size:0.8rem;">↻ 重新整理</button>
+    </div>
+    <div class="sync-banner report-selection-bar"><span id="selected-report-summary">已選 0 筆 · 分潤 NT$0</span><div class="btn-row" style="margin:0"><button class="btn-secondary" onclick="selectVisibleReportOrders()">全選可請款</button><button class="btn-secondary" onclick="clearReportSelection()">清除選取</button><button class="btn-submit" id="selected-report-generate" onclick="generateSelectedReport()" disabled>合併選取訂單產生勞報單</button></div></div>
+    <div class="record-tools">
+      <div class="field"><label for="record-search">搜尋訂單或產品</label><input id="record-search" type="search" placeholder="輸入訂單編號、產品或備註" oninput="renderMyRecords()"></div>
+      <div class="field"><label for="record-month">月份</label><input id="record-month" type="month" onchange="renderMyRecords()"></div>
+      <div class="field"><label for="record-status">審核狀態</label><select id="record-status" onchange="renderMyRecords()"><option value="">全部狀態</option><option>待審核</option><option>已核准</option><option>已放款</option><option>已請款</option><option>已退回</option><option value="submitted">已送申報</option><option value="unsynced">尚未確認同步</option></select></div>
+      <div class="tool-actions"><button class="btn-secondary" onclick="exportRecordsCSV()">匯出篩選 CSV</button><button class="btn-secondary" onclick="backupRecords()">備份全部訂單</button><button class="btn-secondary" onclick="document.getElementById('restore-file').click()">匯入訂單備份</button><input id="restore-file" type="file" accept="application/json,.json" hidden onchange="restoreRecords(this)"><span id="record-result" role="status"></span></div>
+    </div>
+    <div id="records-sync" class="sync-banner" role="status">本機紀錄已就緒。</div>
+    <div id="records-container">
+      <div class="empty-state">載入中...</div>
+    </div>
+  </div>
+
+  <div id="tab-review" class="content" style="display:none">
+    <div class="workspace-heading"><div><div class="eyebrow">ADMIN · ORDER REVIEW</div><h1>訂單審核</h1><p>直接核對所有團主訂單，審核結果寫回 Google Sheet。</p></div><button class="btn-secondary" id="review-refresh" onclick="loadAdminOrders()">重新整理</button></div>
+    <div class="review-modes" role="group" aria-label="資料類型"><button class="review-mode active" id="review-mode-orders" onclick="setAdminReviewMode('orders')" aria-pressed="true">訂單審核</button><button class="review-mode" id="review-mode-reports" onclick="setAdminReviewMode('reports')" aria-pressed="false">歷史申報／勞報單</button></div>
+    <p id="review-mode-description" class="review-hint" style="margin-bottom:1rem">顯示所有既有訂單，可選擇團主再核對。</p>
+    <div class="summary-cards">
+      <div class="summary-card"><div class="s-label" id="review-label-0">符合條件訂單</div><div class="s-value" id="review-count">—</div><div class="s-unit" id="review-unit-0">筆</div></div>
+      <div class="summary-card"><div class="s-label" id="review-label-1">待審核</div><div class="s-value" id="review-pending">—</div><div class="s-unit" id="review-unit-1">筆</div></div>
+      <div class="summary-card"><div class="s-label" id="review-label-2">已核准</div><div class="s-value" id="review-approved">—</div><div class="s-unit" id="review-unit-2">筆</div></div>
+      <div class="summary-card"><div class="s-label" id="review-label-3">符合條件分潤</div><div class="s-value" id="review-commission">—</div><div class="s-unit">NT$</div></div>
+    </div>
+    <div class="record-tools review-tools" id="review-tools" data-mode="orders">
+      <div class="field"><label for="review-agent">團主</label><select id="review-agent" onchange="loadAdminOrders(1)"><option value="">全部團主</option></select></div>
+      <div class="field"><label for="review-search">訂單／產品</label><input type="search" id="review-search" placeholder="搜尋訂單編號或產品" oninput="queueAdminSearch()"></div>
+      <div class="field"><label for="review-month">訂單月份</label><input type="month" id="review-month" onchange="loadAdminOrders(1)"></div>
+      <div class="field" id="review-status-field"><label for="review-status">審核狀態</label><select id="review-status" onchange="loadAdminOrders(1)"><option value="" selected>全部狀態</option><option value="待審核">待審核</option><option>已核准</option><option>已退回</option><option>已請款</option><option>已放款</option></select></div>
+    </div>
+    <div class="sync-banner" id="review-message" role="status">正在連接審核服務…</div>
+    <div class="card review-table-card"><div class="table-scroll"><table class="records-table admin-orders-table"><thead id="review-table-head"><tr><th>團主／訂單</th><th>日期／產品</th><th>訂單金額</th><th>分潤</th><th>狀態／審核註記</th><th>操作</th></tr></thead><tbody id="review-orders-body"></tbody></table></div>
+      <div class="review-pagination"><button class="btn-secondary" id="review-prev" onclick="loadAdminOrders(adminReviewPage-1)" disabled>上一頁</button><span id="review-page-info">尚未載入</span><button class="btn-secondary" id="review-next" onclick="loadAdminOrders(adminReviewPage+1)" disabled>下一頁</button></div>
+    </div>
+  </div>
+  <dialog id="review-dialog" aria-labelledby="review-dialog-title">
+    <form onsubmit="event.preventDefault();confirmAdminReview()">
+      <h2 id="review-dialog-title">確認審核</h2><p id="review-dialog-summary"></p>
+      <div class="field"><label for="review-decision-note">審核註記 <span id="review-note-required"></span></label><input id="review-decision-note" maxlength="500" placeholder="填寫審核說明；退回時必填"></div>
+      <p class="review-hint">結果會更新原始「訂單紀錄」的審核狀態，並保留操作人與註記。已請款或已放款訂單不開放修改。</p>
+      <p id="review-decision-error" role="alert"></p>
+      <div class="btn-row"><button type="button" class="btn-secondary" id="review-cancel" onclick="document.getElementById('review-dialog').close()">取消</button><button type="submit" class="btn-submit" id="review-confirm">確認更新</button></div>
+    </form>
+  </dialog>
+
+<div id="tab-profile" class="content" style="display:none">
+ <div class="workspace-heading"><div><div class="eyebrow">MY PAYMENT PROFILE</div><h1>我的請款資料</h1><p>保存一次，之後每張勞報單自動帶入；送出前仍須確認。</p></div></div>
+ <div id="profile-message" class="sync-banner" role="status">正在載入私密請款資料…</div>
+ <div class="card"><div class="section-title">個人與匯款資料</div><div class="form-grid" id="profile-fields"></div></div>
+ <div class="card"><div class="section-title">證件與簽名</div><p class="review-hint">只供本人的 TATA FLOW 請款使用。證件會加上用途浮水印，儲存在私密雲端資料夾。</p>
+ <div class="profile-uploads">
+  <div class="profile-upload"><label for="profile-front-file">身分證正面</label><img id="profile-front-img" alt="本人身分證正面預覽" hidden><input id="profile-front-file" type="file" accept="image/jpeg,image/png" onchange="uploadProfileImage(this,'front')"></div>
+  <div class="profile-upload"><label for="profile-back-file">身分證反面</label><img id="profile-back-img" alt="本人身分證反面預覽" hidden><input id="profile-back-file" type="file" accept="image/jpeg,image/png" onchange="uploadProfileImage(this,'back')"></div>
+  <div class="profile-upload"><label for="profile-signature-file">簽名檔（PNG／JPG）</label><img id="profile-signature-img" alt="本人簽名預覽" hidden><input id="profile-signature-file" type="file" accept="image/jpeg,image/png" onchange="uploadProfileImage(this,'signature')"><p class="review-hint">也可以在下方手寫一次後保存。</p><canvas id="profile-signature-canvas" aria-label="常用手寫簽名區"></canvas><button class="btn-secondary" onclick="clearProfileSignature()">重新簽名</button></div>
+ </div>
+ <label class="profile-consent"><input type="checkbox" id="profile-consent">我確認這是本人的證件與簽名，同意用於自己的 TATA FLOW 勞報單，自動帶入後由我逐張確認送出。</label>
+ <div class="btn-row"><button class="btn-submit" id="profile-save" onclick="savePaymentProfile()">保存請款資料</button></div>
+ </div>
+</div>
+<dialog id="payment-dialog" aria-labelledby="payment-dialog-title"><h2 id="payment-dialog-title">請款與匯款資料</h2><div id="payment-dialog-content"></div><div class="btn-row"><button class="btn-secondary" onclick="document.getElementById('payment-dialog').close()">關閉</button></div></dialog>
+
+  <!-- PROJECT TAB -->
+  <div id="tab-project" class="content" style="display:none">
+    <div class="card">
+      <div class="section-title">發送專案合作勞報單</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>合作對象姓名</label>
+          <input type="text" id="proj-name" placeholder="例：王小明">
+        </div>
+        <div class="field">
+          <label>合作金額 (NT$)</label>
+          <input type="number" id="proj-amount" placeholder="0" oninput="updateProjPreview()">
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>專案名稱／內容</label>
+          <input type="text" id="proj-title" placeholder="例：品牌合作拍攝、課程講師費…">
+        </div>
+        <div class="field">
+          <label>合作日期</label>
+          <input type="date" id="proj-date">
+        </div>
+        <div class="field">
+          <label>備註（選填）</label>
+          <input type="text" id="proj-note" placeholder="">
+        </div>
+      </div>
+
+      <div class="commission-preview" id="proj-preview" style="display:none">
+        <div><div class="label">合作金額</div></div>
+        <div style="text-align:right"><div class="amount" id="proj-preview-amount">NT$0</div></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-submit" onclick="generateProjectLink()">產生連結</button>
+        <button class="btn-secondary" onclick="clearProjForm()">清除</button>
+      </div>
+    </div>
+
+    <!-- 產生的連結 -->
+    <div class="card" id="proj-link-card" style="display:none">
+      <div class="section-title">複製連結傳給對方</div>
+      <div style="background:var(--warm-white);border:1px solid var(--border);padding:0.75rem 1rem;word-break:break-all;font-size:0.8rem;color:var(--mid);margin-bottom:1rem;" id="proj-link-text"></div>
+      <div class="btn-row">
+        <button class="btn-submit" onclick="copyProjLink()">📋 複製連結</button>
+        <button class="btn-secondary" onclick="openProjLink()">預覽</button>
+      </div>
+      <div style="font-size:0.75rem;color:var(--light);margin-top:0.75rem;">連結內容可被持有人修改；正式請款須由管理員核對合作對象與金額。送出後由既有 Apps Script 處理通知。</div>
+    </div>
+  </div>
+
+  <!-- ADMIN TAB -->
+  <div id="tab-admin" class="content" style="display:none">
+    <div class="admin-note">
+      ⚙️ 此頁面僅 ADMIN 可見。請到「訂單審核」查看所有團主訂單，直接核准或退回。Google Sheet 保留作資料儲存與備查。<br><br>
+      <a class="notion-link" href="https://docs.google.com/spreadsheets/d/1gVhWlGXl1Il7olVAUxZhTmJ6UTaEQYU6IZRtimTMmGY" target="_blank">📊 前往 Google Sheet 審核</a>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Google Sheet 串接設定</div><p style="font-size:14px;color:var(--light);margin-bottom:1rem">串接網址與帳號設定僅作用於此瀏覽器。正式多人使用的驗證與權限需由伺服器控管。</p>
+      <div class="field">
+        <label>Apps Script 網址（部署後貼上）</label>
+        <input type="text" readonly id="apps-script-url" placeholder="https://script.google.com/macros/s/..." style="font-size:0.8rem;">
+      </div>
+      <div class="btn-row">
+        <span class="review-hint">串接由伺服器管理，團主不需設定 Google 網址。</span>
+        <span class="save-indicator" id="save-url-indicator">✓ 已儲存</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">產品分潤設定</div><button class="btn-secondary" onclick="useCloudProducts()" style="margin-bottom:1rem">恢復使用雲端產品設定</button><p style="font-size:14px;color:var(--light);margin-bottom:1rem">產品與排序儲存後會更新雲端，團主重新載入即可使用相同設定。</p>
+      <p id="product-order-status" role="status" aria-live="polite" style="font-size:14px;color:var(--mid);margin-bottom:.75rem">使用上移／下移調整順序，再按「儲存產品設定」套用。</p><button class="btn-secondary" id="product-recovery" onclick="restoreProductBackup()" hidden>還原上一份產品設定</button><div id="products-list" oninput="productDraftChanged()"></div>
+      <button class="btn-add-row" onclick="addProduct()">＋ 新增產品</button>
+      <div class="btn-row">
+        <button class="btn-submit" onclick="saveProducts()">儲存產品設定</button>
+        <span class="save-indicator" id="save-product-indicator">✓ 已儲存</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">小團主帳號管理</div>
+      <table class="agents-table">
+        <thead><tr><th>編號（登入帳號）</th><th>姓名</th><th>密碼</th><th>操作</th></tr></thead>
+        <tbody id="agents-body"><tr><td colspan="4">夥伴登入由工作台統一管理。</td></tr></tbody>
+      </table>
+      <button class="btn-add-row" onclick="addAgent()">＋ 新增小團主</button>
+      <div class="btn-row">
+        <button class="btn-submit" onclick="saveAgents()">儲存帳號設定</button>
+        <span class="save-indicator" id="save-agent-indicator">✓ 已儲存</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LABOR REPORT MODAL -->
+<div id="report-modal">
+  <div class="report-wrapper">
+    <div class="report-toolbar">
+      <span id="report-modal-title">勞務報酬單</span>
+      <div class="report-toolbar-btns">
+        <button class="btn-print" onclick="submitReport()" id="btn-submit-report">✓ 送出申報</button>
+        <button class="btn-print" style="background:#5a7a5a;color:white;" onclick="saveDraft()">保存為常用請款資料</button>
+        <button class="btn-print" style="background:var(--mid);color:white;" onclick="doPrint()">🖨 列印</button>
+        <button class="btn-close-modal" onclick="closeModal()">✕ 關閉</button>
+      </div>
+    </div>
+    <div class="sync-banner no-print" id="report-profile-status" role="status">常用資料準備中…</div><label class="profile-consent no-print"><input type="checkbox" id="report-confirm-use">我已核對本次訂單與金額，確認這些訂單尚未請款，並使用本人證件及簽名送出這張勞報單。</label><div class="tax-note no-print">扣繳金額沿用原版試算，送出前請由會計確認。</div><div class="labor-doc"><div id="r-selected-orders" style="font-size:12px;white-space:pre-wrap;margin-bottom:.75rem"></div>
+      <h1>塔團有限公司 勞務報酬單</h1>
+      <div class="sub-title" id="r-month-label"></div>
+      <div style="margin-bottom:1rem;font-size:13px;">所得內容：☑ 團購抽佣　□ 專案合作　□ 其他</div>
+      <table class="info-table">
+        <tr>
+          <td style="width:30%">所得人姓名：<input type="text" id="r-name" placeholder="請填寫"></td>
+          <td style="width:35%">身分證字號：<input type="text" id="r-id" placeholder="請填寫"></td>
+          <td>聯絡手機：<input type="text" id="r-phone" placeholder="請填寫"></td>
+        </tr>
+        <tr>
+          <td>戶籍地址：<input type="text" id="r-addr1" placeholder="請填寫"></td>
+          <td colspan="2">通訊地址（扣繳憑單寄送地址）：<input type="text" id="r-addr2" placeholder="如同戶籍則填同上"></td>
+        </tr>
+      </table>
+
+      <table class="detail-table">
+        <tr><td>專案名稱/內容：<input type="text" id="r-project" readonly style="font-weight:bold;color:#555;width:85%"></td></tr>
+        <tr><td>抽佣費用：NT$ <input type="text" id="r-fee" readonly style="font-weight:bold;color:#c0392b;width:90px;"> 元整</td></tr>
+        <tr>
+          <td>代扣繳稅率：<input type="text" id="r-tax-rate" value="0" style="width:30px;text-align:center"> %&nbsp;&nbsp;代扣繳金額：NT$ <input type="text" id="r-tax" value="0" style="width:70px;text-align:center"> 元整&nbsp;&nbsp;<span style="font-size:11px;">（原系統試算，須經會計確認）</span></td>
+        </tr>
+        <tr>
+          <td>二代健保：<input type="text" id="r-health-rate" value="0" style="width:30px;text-align:center"> %&nbsp;&nbsp;代扣繳金額：NT$ <input type="text" id="r-health" value="0" style="width:70px;text-align:center"> 元整&nbsp;&nbsp;<span style="font-size:11px;">（原系統試算，須經會計確認）</span></td>
+        </tr>
+      </table>
+
+      <div style="font-weight:bold;font-size:13px;margin:0.6rem 0;" id="r-receipt-text"></div>
+
+      <!-- 簽名列 -->
+      <div style="display:flex;border:1px solid #333;margin:0.6rem 0;">
+        <div style="padding:0.7rem 1rem;background:#f5e6a3;flex:2;font-weight:bold;">領款人</div>
+        <div style="flex:3;position:relative;min-height:70px;">
+          <canvas id="sig-canvas" style="display:block;width:100%;height:70px;cursor:crosshair;touch-action:none;"></canvas>
+          <div id="sig-placeholder" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;color:#aaa;pointer-events:none;white-space:nowrap;">← 請在此處手寫簽名</div>
+          <button onclick="clearSignature()" style="position:absolute;bottom:4px;right:6px;background:none;border:1px solid #ccc;font-size:10px;padding:1px 6px;cursor:pointer;color:#999;" class="no-print">清除</button>        </div>
+        <div style="padding:0.7rem 1rem;background:#e0e0e0;flex:2;font-size:12px;">領款日期：<input type="text" id="r-date" style="border:none;background:transparent;font-family:inherit;font-size:12px;width:90px;outline:none;"></div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:#555;margin-bottom:0.5rem;">請附身分證影本（外籍人士請附居留證/護照影本）</div>
+
+      <!-- 身分證上傳 -->
+      <div class="id-card-row">
+        <div class="id-cell" style="border-right:none;flex-direction:column;gap:0.4rem;position:relative;cursor:pointer;" onclick="document.getElementById('id-front-input').click()">
+          <input type="file" id="id-front-input" accept="image/*" style="display:none" onchange="previewID(this,'id-front-preview')">
+          <img id="id-front-preview" src="" alt="" style="display:none;max-width:100%;max-height:95px;object-fit:contain;">
+          <div id="id-front-placeholder" style="display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:#aaa;">
+            <div style="font-size:20px;">＋</div>
+            <div style="font-size:12px;">身分證正面影本</div>
+            <div style="font-size:10px;">點擊上傳</div>
+          </div>
+        </div>
+        <div class="id-cell" style="flex-direction:column;gap:0.4rem;position:relative;cursor:pointer;" onclick="document.getElementById('id-back-input').click()">
+          <input type="file" id="id-back-input" accept="image/*" style="display:none" onchange="previewID(this,'id-back-preview')">
+          <img id="id-back-preview" src="" alt="" style="display:none;max-width:100%;max-height:95px;object-fit:contain;">
+          <div id="id-back-placeholder" style="display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:#aaa;">
+            <div style="font-size:20px;">＋</div>
+            <div style="font-size:12px;">身分證反面影本</div>
+            <div style="font-size:10px;">點擊上傳</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 匯款方式 -->
+      <div style="margin-top:0.6rem;border:1px solid #333;padding:0.6rem 1rem;">
+        <div style="font-weight:bold;margin-bottom:0.75rem;font-size:13px;">匯款資訊（銀行轉帳）：</div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <tr>
+            <td style="border:1px solid #999;padding:0.35rem 0.6rem;background:#f5f0e8;width:22%;white-space:nowrap;">銀行代碼</td>
+            <td style="border:1px solid #999;padding:0.35rem 0.6rem;"><input type="text" id="r-bank-code" placeholder="例：004" style="border:none;outline:none;font-family:inherit;font-size:12px;width:100%;"></td>
+            <td style="border:1px solid #999;padding:0.35rem 0.6rem;background:#f5f0e8;width:22%;white-space:nowrap;">銀行名稱</td>
+            <td style="border:1px solid #999;padding:0.35rem 0.6rem;"><input type="text" id="r-bank-name" placeholder="例：台灣銀行" style="border:none;outline:none;font-family:inherit;font-size:12px;width:100%;"></td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #999;padding:0.35rem 0.6rem;background:#f5f0e8;">帳戶號碼</td>
+            <td colspan="3" style="border:1px solid #999;padding:0.35rem 0.6rem;"><input type="text" id="r-bank-account" placeholder="請填寫完整帳號" style="border:none;outline:none;font-family:inherit;font-size:12px;width:100%;"></td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #999;padding:0.35rem 0.6rem;background:#f5f0e8;">戶名</td>
+            <td colspan="3" style="border:1px solid #999;padding:0.35rem 0.6rem;"><input type="text" id="r-bank-holder" placeholder="請填寫戶名" style="border:none;outline:none;font-family:inherit;font-size:12px;width:100%;"></td>
+          </tr>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const GSHEET_ID = '1gVhWlGXl1Il7olVAUxZhTmJ6UTaEQYU6IZRtimTMmGY';
+const GSHEET_NAME = 'Sheet1';
+// Apps Script 網址寫死在這裡，所有裝置都能送出
+const HARDCODED_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyiog2qo5pcZE48MtvL8yworbJRMzXXmnXlYDsoLRSWI873cK1Kvqo8blDgEFAI2Wg5aA/exec';
+
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tataf_' + k) || 'null'); } catch(e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem('tataf_' + k, JSON.stringify(v)); } catch(e) { alert('本機儲存失敗，請先備份資料並確認瀏覽器儲存空間。'); throw e; } },
+};
+
+// 取 Apps Script URL：優先用後台設定的，否則用寫死的
+function getAppsScriptUrl() {
+  return S.get('apps_script_url') || HARDCODED_APPS_SCRIPT_URL;
+}
+
+const DEFAULT_PRODUCTS = [
+  { id: 'p1',  name: '易珈 纖Q水',                    rate: 10 },
+  { id: 'p2',  name: '果釀 瘦瘦巧克力',               rate: 10 },
+  { id: 'p3',  name: '髮速黑 白髮救星',               rate: 15 },
+  { id: 'p4',  name: '青鳥 奶蓋被',                   rate: 10 },
+  { id: 'p5',  name: '蔻蕾 臉部精華油系列＋私密處',   rate: 10 },
+  { id: 'p6',  name: '蔻蕾 身體按摩油系列＋私密處',   rate: 10 },
+  { id: 'p7',  name: 'Photo Fast 防爆行動電源',        rate: 10 },
+  { id: 'p8',  name: '小樽 前開行李箱/收納包',        rate:  5 },
+  { id: 'p9',  name: '花莯然 足浴包/草本茶包',        rate:  5 },
+  { id: 'p10', name: '良杯製所',                       rate:  5 },
+  { id: 'p11', name: '山水暖暖系列小家電',             rate:  5 },
+];
+
+const DEFAULT_AGENT$ = []; // Server-side credentials only.
+
+function productBackup(products,reason) {
+  if(!Array.isArray(products)||!products.length)return;
+  const history=S.get('product_history')||[];
+  if(history[0]&&JSON.stringify(history[0].products)===JSON.stringify(products))return;
+  history.unshift({products,reason,at:new Date().toISOString()});
+  S.set('product_history',history.slice(0,10));
+}
+function preserveLegacyProducts(){
+ if(S.get('products_override')&&!S.get('product_legacy_migrated')){
+  const previous=S.get('products');
+  if(Array.isArray(previous)&&previous.length){productBackup(previous,'舊版本機設定');S.set('product_draft',previous);}
+  S.set('product_legacy_migrated',true);
+ }
+}
+let productSaveInFlight=false;
+function getProducts() {
+  // 優先用 localStorage 快取（從 Sheet 抓來的），沒有才用預設
+  return S.get('products') || DEFAULT_PRODUCTS;
+}
+function getAgents() { return S.get('agents_public') || []; }
+
+// Local records per user
+function getLocalRecords(uid) { const rows=S.get('rec_' + uid); return Array.isArray(rows) ? rows.filter(r=>r && typeof r==='object').map(r=>({...r,amount:Number(r.amount)||0,commission:Number(r.commission)||0,rate:Number(r.rate)||0})) : []; }
+function saveLocalRecords(uid, recs) { S.set('rec_' + uid, recs); }
+
+// ============================================================
+// GOOGLE SHEETS API
+// ============================================================
+const SHEETS_BASE = `https://sheets.googleapis.com/v4/spreadsheets/${GSHEET_ID}`;
+
+async function sheetsRequest(path, method = 'GET', body = null) {
+  // Use Google Identity Services token if available
+  const token = S.get('gtoken');
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const res = await fetch(`${SHEETS_BASE}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : null,
+  });
+  if (!res.ok) throw new Error(`Sheets API ${res.status}`);
+  return res.json();
+}
+
+async function appendToSheet(record, paymentInfo) {
+  const APPS_SCRIPT_URL = S.get('apps_script_url') || '';
+  if (!APPS_SCRIPT_URL) throw new Error('尚未設定 Apps Script URL');
+
+  const now = new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' });
+  const bankInfo = `${paymentInfo.bankCode} ${paymentInfo.bankName} / ${paymentInfo.bankAccount} / ${paymentInfo.bankHolder}`;
+  const payload = {
+    申報時間: now,
+    小團主編號: record.agentId,
+    小團主姓名: record.agentName,
+    訂單編號: record.num,
+    產品名稱: record.productName,
+    訂單日期: record.date,
+    訂單金額: record.amount,
+    分潤比例: record.rate,
+    分潤金額: record.commission,
+    匯款方式: '銀行轉帳',
+    銀行帳號: bankInfo,
+    審核狀態: '待審核',
+    備註: record.note || '',
+    姓名: document.getElementById('r-name')?.value || '',
+    身分證: document.getElementById('r-id')?.value || '',
+    手機: document.getElementById('r-phone')?.value || '',
+  };
+
+  const res = await fetchWithTimeout(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error('送出失敗');
+}
+
+async function fetchSheetRecords(agentId) {
+  if(!currentUser||agentId!==currentUser.id)throw Error('無法存取其他帳號訂單');
+  const result=await memberRequest('records');return result.records;
+}
+
+function getPaymentInfo() {
+  return {
+    method: 'transfer',
+    bankCode: document.getElementById('r-bank-code')?.value || '',
+    bankName: document.getElementById('r-bank-name')?.value || '',
+    bankAccount: document.getElementById('r-bank-account')?.value || '',
+    bankHolder: document.getElementById('r-bank-holder')?.value || '',
+  };
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+let currentUser = null;
+let loginBusy=false;
+
+async function doLogin() {
+  if(loginBusy)return;
+  const id = document.getElementById('login-id').value.trim();
+  const pw = document.getElementById('login-pw').value;
+  if (!id || !pw) { document.getElementById('login-error').textContent = '請輸入帳號和密碼'; return; }
+
+  let found;loginBusy=true;
+  try { const result=await memberRequest('login',{id,password:pw});found=result.user;memberSession=result.sessionToken;memberProfile=null;selectedReportIds.clear(); }
+  catch(e){document.getElementById('login-error').textContent=e.message;return;}
+  finally{loginBusy=false;}
+
+  if (found) {
+    // 保留本機設定；雲端讀取失敗時仍可使用。
+    currentUser = found;
+    document.getElementById('login-pw').value='';
+    localStorage.removeItem('tataf_agents');
+    adminReviewRows=[];adminReviewStale=true;adminReviewTotal=0;adminReviewPage=1;adminReviewAgents.clear();++adminReviewRun;
+    document.getElementById('review-tab').style.display=found.isAdmin?'':'none';
+    ['record-search','record-month','record-status'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('login-error').textContent = '';
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    document.getElementById('user-display').textContent = `${found.name}（${found.id}）`;
+    document.getElementById('admin-tab').style.display = found.isAdmin ? '' : 'none';
+    document.getElementById('project-tab').style.display = found.isAdmin ? '' : 'none';
+    switchTab('input');
+    if (found.isAdmin) {
+      document.getElementById('admin-tab').style.display = '';
+      document.getElementById('project-tab').style.display = '';
+    }
+    loadProductSelect();
+    updateSummaryFromLocal();
+    loadMyRecords();
+    document.getElementById('order-date').value = taipeiToday();
+  } else {
+    document.getElementById('login-error').textContent = '帳號或密碼錯誤，請再試一次。';
+  }
+}
+document.getElementById('login-id').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('login-pw').focus(); });
+document.getElementById('login-pw').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+// 檢查是否為專案合作填寫模式（等 DOM 完全載入後執行）
+document.addEventListener('DOMContentLoaded', () => {
+  checkProjectFormMode();
+});
+
+function doLogout() {
+  if(profileBusy)return showToast('資料保存中，請稍候');
+  if(adminReviewBusy)return showToast('審核更新中，請稍候再登出');
+  ++adminReviewRun;adminReviewRows=[];adminReviewStale=true;adminReviewTotal=0;
+  document.getElementById('review-dialog').close();document.getElementById('review-tab').style.display='none';
+  if (orderBusy || document.getElementById('btn-submit-report')?.textContent === '送出中...') return showToast('資料傳送中，請等候完成再登出');
+  closeModal();
+  memberSession='';memberProfile=null;profileDraft={};paymentReport=null;_currentReportRecords=[];selectedReportIds.clear();
+  ['r-name','r-id','r-phone','r-addr1','r-addr2','r-bank-code','r-bank-name','r-bank-account','r-bank-holder'].forEach(id=>document.getElementById(id).value='');
+  ['sig-canvas','profile-signature-canvas'].forEach(id=>{const c=document.getElementById(id);c.getContext('2d').clearRect(0,0,c.width,c.height);});
+  document.getElementById('payment-dialog-content').replaceChildren();++profileLoadRun;++reportLoadRun;
+  document.getElementById('payment-dialog').close();
+  ['profile-front-img','profile-back-img','profile-signature-img','id-front-preview','id-back-preview'].forEach(id=>document.getElementById(id)?.removeAttribute('src'));
+  document.getElementById('profile-fields').replaceChildren();
+  currentUser = null;
+  document.getElementById('admin-tab').style.display = 'none';
+  document.getElementById('project-tab').style.display = 'none';
+  clearForm();
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-id').value = '';
+  document.getElementById('login-pw').value = '';
+  switchTab('input');
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(t) {
+  if (typeof adminReviewBusy !== 'undefined' && adminReviewBusy) return showToast('審核更新中，請稍候');
+  if (['admin','project','review'].includes(t) && !currentUser?.isAdmin) return;
+  ['input','records','profile','review','project','admin'].forEach(id => {
+    document.getElementById('tab-'+id).style.display = (id===t) ? '' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    el.classList.toggle('active', ['input','records','profile','review','project','admin'][i] === t);
+  });
+  if (t === 'records') loadMyRecords();
+  if (t === 'profile') loadPaymentProfile();
+  if (t === 'admin') renderAdmin();
+  if (t === 'review') loadAdminOrders();
+  if (t === 'project') {
+    document.getElementById('proj-date').value = taipeiToday();
+  }
+}
+
+// ============================================================
+// PRODUCT SELECT
+// ============================================================
+async function loadProductSelect() {
+ const select=document.getElementById('order-product');select.innerHTML='<option value="">載入中…</option>';
+ try{preserveLegacyProducts();const result=await memberRequest('products');productBackup(S.get('products'),'載入雲端前');S.set('products',result.products);populateProducts(result.products);if(currentUser?.isAdmin&&!S.get('product_draft'))renderProductsList();}catch(e){populateProducts(getProducts());showToast('產品載入失敗，請重新整理後再送單');}
+}
+function populateProducts(products) {
+  const sel = document.getElementById('order-product');
+  const previous = sel.value;
+  sel.replaceChildren(new Option('— 請選擇 —', ''));
+  products.forEach(p => sel.add(new Option(`${esc(p.name)}（分潤 ${p.rate}%）`, p.id)));
+  sel.value = previous;
+  updatePreview();
+}
+
+function updatePreview() {
+  const pid = document.getElementById('order-product').value;
+  const amount = parseFloat(document.getElementById('order-amount').value) || 0;
+  const prev = document.getElementById('commission-preview');
+  if (!pid || amount <= 0) { prev.style.display = 'none'; return; }
+  const product = getProducts().find(p => p.id === pid);
+  if (!product) return;
+  const comm = calcCommission(amount,product.rate);
+  document.getElementById('preview-rate').textContent = `${product.name} × ${product.rate}%`;
+  document.getElementById('preview-amount').textContent = `NT$${comm.toLocaleString()}`;
+  prev.style.display = 'flex';
+}
+
+// ============================================================
+// SUBMIT ORDER
+// ============================================================
+let orderBusy = false;
+async function submitOrder() {
+  if (orderBusy || !currentUser) return;
+  const user = {...currentUser};
+  const pid = document.getElementById('order-product').value;
+  const date = document.getElementById('order-date').value;
+  const num = document.getElementById('order-num').value.trim();
+  const amount = Number(document.getElementById('order-amount').value);
+  const note = document.getElementById('order-note').value.trim();
+  const product = getProducts().find(p => p.id === pid);
+  if (!product) return alert('請選擇有效產品');
+  if (!validDate(date)) return alert('請選擇有效訂單日期');
+  if (!num || num.length > 100) return alert('請輸入訂單編號（最多 100 字）');
+  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 100000000) return alert('訂單金額請輸入 1 至 100,000,000 的整數');
+  if (!Number.isFinite(Number(product.rate)) || product.rate < 0 || product.rate > 100) return alert('分潤比例不正確，請聯絡管理員');
+  if (getLocalRecords(user.id).some(r => orderKey(r.num) === orderKey(num))) return alert('這個訂單編號已存在，請至分潤紀錄核對。');
+  const record = {id:makeId(), num,date,productId:pid,productName:product.name,rate:Number(product.rate),amount,
+    commission:calcCommission(amount,product.rate),note,agentId:user.id,agentName:user.name,status:'待審核',syncState:'pending',createdAt:new Date().toISOString()};
+  orderBusy = true;
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true; btn.textContent = '儲存中…';
+  try {
+    saveLocalRecords(user.id, [record,...getLocalRecords(user.id)]);
+    clearForm(); updateSummaryFromLocal();
+    btn.textContent = '同步中…';
+    await syncOrder(record,user.id);
+    if (currentUser?.id === user.id) showToast('訂單已同步，等候審核');
+  } catch(e) {
+    if (currentUser?.id === user.id) showToast('訂單未確認送達，請至紀錄查看同步狀態');
+  } finally {
+    orderBusy = false; btn.disabled = false; btn.textContent = '確認送出';
+    if (currentUser?.id === user.id) updateSummaryFromLocal();
+  }
+}
+async function syncOrder(record,uid) {
+ patchRecord(uid,record.id,{syncState:'uncertain'});
+ try{const result=await memberRequest('addOrder',{productId:record.productId,num:record.num,date:record.date,amount:record.amount,note:record.note});
+ const rows=await fetchSheetRecords(uid);saveLocalRecords(uid,mergeRecords(getLocalRecords(uid),rows,uid));
+ if(!getLocalRecords(uid).some(r=>r.id===record.id&&r.syncState==='synced'))throw Error('尚未確認同步');
+ }catch(e){throw e;}
+}
+function patchRecord(uid,id,changes) { saveLocalRecords(uid,getLocalRecords(uid).map(r=>r.id===id?{...r,...changes}:r)); }
+function clearForm() {
+  document.getElementById('order-product').value = '';
+  document.getElementById('order-num').value = '';
+  document.getElementById('order-amount').value = '';
+  document.getElementById('order-note').value = '';
+  document.getElementById('commission-preview').style.display = 'none';
+}
+
+// ============================================================
+// SUMMARY (from local)
+// ============================================================
+function updateSummaryFromLocal() {
+  if (!currentUser) return;
+  const recs = getLocalRecords(currentUser.id);
+  const ym = taipeiToday().slice(0,7);
+  const month = recs.filter(r => r.date?.startsWith(ym));
+  document.getElementById('current-period').textContent = ym.replace('-', ' 年 ') + ' 月';
+  document.getElementById('sum-orders').textContent = month.length;
+  document.getElementById('sum-revenue').textContent = sum(month,'amount').toLocaleString();
+  document.getElementById('sum-commission').textContent = sum(month,'commission').toLocaleString();
+  document.getElementById('sum-claimable').textContent = sum(month.filter(isClaimable),'commission').toLocaleString();
+  document.getElementById('summary-cards').style.display = 'grid';
+  const pending = recs.filter(r => r.syncState !== 'synced').length;
+  document.getElementById('sync-banner').dataset.tone = pending ? 'warning' : '';
+  document.getElementById('sync-message').textContent = pending ? `${pending} 筆訂單尚未確認同步，請到紀錄重新整理核對。` : '所有本機訂單均已確認同步。';
+}
+
+// ============================================================
+// RECORDS — grouped by month, 審核通過才顯示生成勞報單
+// ============================================================
+let recordsLoad = 0;
+async function loadMyRecords() {
+  if (!currentUser) return;
+  const uid = currentUser.id, run = ++recordsLoad;
+  renderMyRecords();
+  const status = document.getElementById('records-sync');
+  status.textContent = '正在核對 Google Sheet…';
+  try {
+    const remote = await fetchSheetRecords(uid);
+    if (currentUser?.id !== uid || run !== recordsLoad) return;
+    saveLocalRecords(uid, mergeRecords(getLocalRecords(uid),remote,uid));
+    status.textContent = '已與雲端核對 · ' + new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei'});
+    status.dataset.tone = '';
+  } catch(e) {
+    if (currentUser?.id !== uid || run !== recordsLoad) return;
+    status.textContent = '雲端核對失敗，以下顯示本機紀錄。請稍後重新整理；狀態不明的訂單請先向管理員核對。';
+    status.dataset.tone = 'warning';
+  }
+  renderMyRecords(); updateSummaryFromLocal();
+}
+function filteredRecords() {
+  if (!currentUser) return [];
+  const query = document.getElementById('record-search').value.trim().toLocaleLowerCase();
+  const month = document.getElementById('record-month').value;
+  const status = document.getElementById('record-status').value;
+  return getLocalRecords(currentUser.id).filter(r =>
+    (!query || [r.num,r.productName,r.note].join(' ').toLocaleLowerCase().includes(query)) &&
+    (!month || r.date?.startsWith(month)) &&
+    (!status || (status === 'submitted' ? r.submitted && r.status !== '已請款' : status === 'unsynced' ? r.syncState !== 'synced' : r.status === status))
+  ).sort((a,b) => String(b.date).localeCompare(String(a.date)) || String(a.num).localeCompare(String(b.num)));
+}
+function renderMyRecords() {
+  if (!currentUser) return;
+  const container = document.getElementById('records-container');
+  let records = filteredRecords();
+  updateReportSelection();
+  document.getElementById('record-result').textContent = `${records.length} 筆 · 分潤 NT$${sum(records,'commission').toLocaleString()}`;
+  if (!records.length) {
+    container.innerHTML = '<div class="empty-state">沒有符合條件的訂單<br><small style="margin-top:0.5rem;display:block">可調整篩選條件，或到「輸入訂單」新增資料。</small></div>';
+    return;
+  }
+
+  // Group by YYYY-MM
+  const groups = {};
+  records.forEach(r => {
+    const ym = r.date ? r.date.slice(0,7) : '未知';
+    if (!groups[ym]) groups[ym] = [];
+    groups[ym].push(r);
+  });
+
+  const sortedYMs = Object.keys(groups).sort((a,b) => b.localeCompare(a));
+  container.innerHTML = '';
+
+  sortedYMs.forEach((ym, idx) => {
+    const recs = groups[ym];
+    const totalComm = recs.reduce((s,r)=>s+r.commission,0);
+    const totalAmt = recs.reduce((s,r)=>s+r.amount,0);
+    const [y, m] = ym.split('-');
+    const label = `${y} 年 ${parseInt(m)} 月`;
+    const isOpen = idx === 0; // first month open by default
+
+    const div = document.createElement('div');
+    div.className = 'month-group';
+    div.innerHTML = `
+      <div role="button" tabindex="0" aria-expanded="${isOpen}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMonth(this)}" class="month-header ${isOpen?'open':''}" onclick="toggleMonth(this)">
+        <div class="mh-left">
+          <div class="mh-title">${label}</div>
+          <div class="mh-stats">${recs.length} 筆訂單 · 總額 NT$${totalAmt.toLocaleString()}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div class="mh-total">分潤 NT$${totalComm.toLocaleString()}</div>
+          <div class="mh-chevron">▼</div>
+        </div>
+      </div>
+      <div class="month-body ${isOpen?'open':''}">
+        <div class="month-actions">
+          <div class="ma-info">共 ${recs.length} 筆 · 總分潤 <strong>NT$${totalComm.toLocaleString()}</strong></div>
+          ${(() => {
+            const fullMonth = getLocalRecords(currentUser.id).filter(r => r.date?.slice(0,7) === ym);
+            const eligible = fullMonth.filter(isClaimable);
+            if (eligible.length) return `<button class="btn-gen-report" onclick="selectMonthReportOrders('${ym}')">選取本月可請款訂單（${eligible.length} 筆）</button><small>可逐筆申報，或勾選多筆合併成一張</small>`;
+            return '<span style="font-size:14px;color:var(--light)">尚無可請款訂單 · 待審核、已申報與已請款不重複計入</span>';
+          })()}
+        </div>
+        <div class="table-scroll"><table class="records-table">
+          <thead><tr><th>選取</th><th>日期</th><th>訂單編號</th><th>產品</th><th>訂單金額</th><th>分潤%</th><th>分潤金額</th><th>審核狀態</th><th></th></tr></thead>
+          <tbody>
+            ${recs.map(r=>`
+              <tr>
+                <td>${isClaimable(r)?`<input type="checkbox" aria-label="選取訂單 ${esc(r.num)}" data-record-id="${esc(r.id)}" ${selectedReportIds.has(r.id)?'checked':''} onchange="toggleReportSelection(this.dataset.recordId,this.checked)">`:''}</td>
+                <td>${esc(r.date||'')}</td>
+                <td>${esc(r.num||'')}</td>
+                <td>${esc(r.productName||'')}</td>
+                <td>NT$${(r.amount||0).toLocaleString()}</td>
+                <td>${r.rate||0}%</td>
+                <td style="color:var(--green);font-weight:500">NT$${(r.commission||0).toLocaleString()}</td>
+                <td><span class="status-badge status-${esc(r.status||'待審核')}">${esc(r.status==='已請款'?'已申報・待轉帳':r.status==='已放款'?'已轉帳':r.status||'待審核')}</span>${r.submitted && r.status !== '已請款' ? '<span class="sync-label">已送申報</span>' : r.reportState === 'uncertain' ? '<span class="sync-label warn">申報待確認，請聯絡管理員</span>' : ''}<span class="sync-label ${r.syncState !== 'synced' ? 'warn' : ''}">${r.syncState === 'synced' ? '已同步' : r.syncState === 'pending' ? '僅存本機' : '同步待確認'}</span></td>
+                <td>${isClaimable(r)?`<button class="btn-delete-rec" data-record-id="${esc(r.id)}" onclick="generateSingleReport(this.dataset.recordId)">單筆勞報單</button>`:''}${r.syncState === 'pending' ? `<button class="btn-delete-rec" data-record-id="${esc(r.id)}" onclick="deleteRecord(this.dataset.recordId)">刪除本機</button><button class="btn-delete-rec" data-record-id="${esc(r.id)}" onclick="sendPendingRecord(this.dataset.recordId)">同步</button>` : ''}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table></div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function toggleMonth(header) {
+  header.classList.toggle('open');
+  header.setAttribute('aria-expanded',String(header.classList.contains('open')));
+  header.nextElementSibling.classList.toggle('open');
+}
+
+function deleteRecord(id) {
+  const target = getLocalRecords(currentUser.id).find(r=>r.id===id);
+  if (!target || target.syncState !== 'pending') return alert('雲端訂單請由管理員處理，避免本機與雲端帳務不一致。');
+  if (!confirm('確定刪除此筆尚未送出的本機訂單？')) return;
+  const recs = getLocalRecords(currentUser.id).filter(r => r.id !== id);
+  saveLocalRecords(currentUser.id, recs);
+  updateSummaryFromLocal();
+  loadMyRecords();
+}
+
+// ============================================================
+// MONTHLY LABOUR REPORT
+// ============================================================
+function generateMonthlyReport(ym,recordIds=null) {
+  const allRecords = getLocalRecords(currentUser.id).filter(r => recordIds ? recordIds.includes(r.id) : r.date && r.date.startsWith(ym));
+  if (!allRecords.length) { alert('此月份無資料'); return; }
+
+  // 只計入「已核准」的訂單，排除已請款（已結清）
+  const records = allRecords.filter(isClaimable);
+  if (!records.length) {
+    alert('此月份沒有待請款的已核准訂單。\n\n（已請款的訂單不計入勞報單）');
+    return;
+  }
+  if(records.length>200)return alert('每張勞報單最多 200 筆訂單');
+  _currentReportRecords = records.map(r=>({...r}));
+  const months=Array.from(new Set(records.map(r=>r.date.slice(0,7)))).sort();ym=months[0];
+  const periodLabel=months.join('、');
+
+  const [y, m] = ym.split('-');
+  const rocYear = parseInt(y) - 1911;
+  const monthLabel = `${rocYear} 年 ${parseInt(m)} 月`;
+  const totalComm = records.reduce((s,r)=>s+r.commission,0);
+  const paidCount = allRecords.filter(r => r.status === '已請款').length;
+
+
+  // Modal title & subtitle
+  document.getElementById('report-modal-title').textContent = `${periodLabel} 勞務報酬單`;
+  document.getElementById('report-confirm-use').checked=false;
+  document.getElementById('r-selected-orders').textContent='本次申報訂單：'+records.map(r=>r.num+'（分潤 NT$'+r.commission.toLocaleString()+'）').join('、');
+  const paidNote = paidCount > 0 ? `（另有 ${paidCount} 筆已請款不計入）` : '';
+  document.getElementById('r-month-label').textContent = `${periodLabel} · 本次 ${records.length} 筆訂單 · 送出後等待轉帳`;
+
+  // Project text
+  document.getElementById('r-project').value = `團購抽佣 — ${periodLabel} 分潤`;
+
+  // Fee & tax
+  document.getElementById('r-fee').value = totalComm.toLocaleString();
+  let taxRate=0, tax=0, healthRate=0, health=0;
+  if (totalComm >= 20000) {
+    taxRate=10; tax=Math.round(totalComm*0.1);
+    healthRate=2.11; health=Math.round(totalComm*0.0211);
+  }
+  document.getElementById('r-tax-rate').value = taxRate;
+  document.getElementById('r-tax').value = tax.toLocaleString();
+  document.getElementById('r-health-rate').value = healthRate;
+  document.getElementById('r-health').value = health.toLocaleString();
+
+  // Chinese amount
+  const cn = toChinese(totalComm);
+  document.getElementById('r-receipt-text').textContent =
+    `茲收到塔團有限公司支付本人之報酬，共計新台幣 ${[...cn].join(' ')} 元 整`;
+
+  // Date (last day of month)
+  const signDate=taipeiToday().split('-').map(Number);
+  document.getElementById('r-date').value = `${signDate[0]-1911}年${signDate[1]}月${signDate[2]}日`;
+
+  // Clear personal fields
+  ['r-name','r-id','r-phone','r-addr1','r-addr2','r-bank-code','r-bank-name','r-bank-account','r-bank-holder'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+
+  document.getElementById('report-modal').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  // Reset ID uploads
+  ['id-front-input','id-back-input'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  ['id-front-preview','id-back-preview'].forEach(id => { const el=document.getElementById(id); if(el){el.style.display='none';el.src='';} });
+  ['id-front-placeholder','id-back-placeholder'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display='flex'; });
+  // Init signature pad after modal renders, then load draft
+  setTimeout(() => {
+    initSignaturePad();
+    applyPaymentProfile();
+  }, 120);
+}
+
+// ============================================================
+// 草稿：儲存 & 載入
+// ============================================================
+async function saveDraft(){return saveCurrentReportProfile();}
+async function loadDraft(){return applyPaymentProfile();}
+
+// ============================================================
+// 列印（設定檔名、隱藏頁首頁尾）
+// ============================================================
+function doPrint() {
+  // 設定 document.title 控制 PDF 檔名
+  const modalTitle = document.getElementById('report-modal-title')?.textContent || '';
+  // 取月份數字，例 "115 年 5 月 勞務報酬單" → "TATA FLOW 分潤_115年5月"
+  const match = modalTitle.match(/(\d+)\s*年\s*(\d+)\s*月/);
+  const origTitle = document.title;
+  if (match) {
+    document.title = `TATA FLOW 分潤_${match[1]}年${match[2]}月`;
+  }
+  window.print();
+  // 恢復原本 title
+  setTimeout(() => { document.title = origTitle; }, 1000);
+}
+
+
+let _currentReportRecords = []; // set by generateMonthlyReport
+
+async function submitReport() {
+  if (!currentUser || document.getElementById('btn-submit-report').disabled) return;
+  if (!_currentReportRecords?.length || !_currentReportRecords.every(r => getLocalRecords(currentUser.id).some(local=>local.id===r.id && isClaimable(local)))) return alert('訂單已申報或狀態已變更，請重新產生勞報單。');
+  if(!document.getElementById('report-confirm-use').checked)return alert('請先確認本次訂單、金額與簽名用途');
+  const reportUser = {...currentUser};
+  const name = document.getElementById('r-name').value.trim();
+  if (!name) { alert('請先填寫姓名再送出'); return; }
+  const payment = getPaymentInfo();
+  if (!payment.bankAccount) { alert('請填寫銀行帳號'); return; }
+
+  if (!document.getElementById('r-id').value.trim() || !document.getElementById('r-phone').value.trim() || !payment.bankCode || !payment.bankHolder) return alert('請填寫身分證、手機、銀行代碼與戶名');
+  if (document.getElementById('sig-placeholder').style.display !== 'none') return alert('請先完成簽名');
+  if (!document.getElementById('id-front-preview').src.startsWith('data:') || !document.getElementById('id-back-preview').src.startsWith('data:')) return alert('請上傳身分證正反面');
+  const APPS_SCRIPT_URL = getAppsScriptUrl();
+  if (!APPS_SCRIPT_URL) { alert('尚未設定 Apps Script 網址，請通知管理員'); return; }
+
+  const btn = document.getElementById('btn-submit-report');
+  btn.disabled = true;
+  btn.textContent = '送出中...';
+  showLoading('申報資料上傳中...');
+
+  try {
+    // 取得月份總分潤
+    const totalComm = _currentReportRecords.reduce((s,r)=>s+r.commission,0);
+    const [y, m] = (_currentReportRecords[0]?.date || '').slice(0,7).split('-');
+    const rocYear = parseInt(y) - 1911;
+    const monthLabel = `${rocYear}年${parseInt(m)}月`;
+
+    // 取身分證圖片 base64
+    const frontImg = document.getElementById('id-front-preview');
+    const backImg = document.getElementById('id-back-preview');
+
+    // ── 生成勞報單 PDF ──────────────────────────────────────
+    showLoading('生成 PDF 中...');
+    let pdfBase64 = '';
+    try {
+      const { jsPDF } = window.jspdf;
+      const laborDoc = document.querySelector('.labor-doc');
+      const toolbar = document.querySelector('.report-toolbar');
+      const noPrintEls = document.querySelectorAll('.no-print');
+      toolbar.style.display = 'none';
+      noPrintEls.forEach(el => el.style.display = 'none');
+
+      const canvas = await html2canvas(laborDoc, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        imageTimeout: 15000,
+        width: 700,
+        windowWidth: 750,
+        onclone: (clonedDoc) => {
+          const doc = clonedDoc.querySelector('.labor-doc');
+          if (doc) {
+            doc.style.fontFamily = "'Noto Sans TC', Arial, sans-serif";
+            doc.style.fontSize = '13px';
+            doc.style.lineHeight = '1.6';
+            doc.style.padding = '20px 28px';
+          }
+          // 讓所有 td 高度自動，不被截字
+          clonedDoc.querySelectorAll('td, th').forEach(td => {
+            td.style.height = 'auto';
+            td.style.minHeight = '28px';
+            td.style.padding = '5px 8px';
+            td.style.verticalAlign = 'middle';
+            td.style.overflow = 'visible';
+            td.style.whiteSpace = 'normal';
+          });
+          // 輸入框文字完整顯示
+          clonedDoc.querySelectorAll('input[type="text"], input:not([type])').forEach(inp => {
+            const span = clonedDoc.createElement('span');
+            span.textContent = inp.value;
+            span.style.cssText = 'display:inline;font-family:inherit;font-size:inherit;color:#000;';
+            inp.parentNode.replaceChild(span, inp);
+          });
+          // 身分證格子放大
+          clonedDoc.querySelectorAll('.id-cell').forEach(cell => {
+            cell.style.height = 'auto';
+            cell.style.minHeight = '160px';
+            cell.style.padding = '8px';
+          });
+          clonedDoc.querySelectorAll('.id-cell img').forEach(img => {
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '148px';
+            img.style.width = 'auto';
+            img.style.height = 'auto';
+            img.style.display = 'block';
+          });
+        }
+      });
+
+      toolbar.style.display = '';
+      noPrintEls.forEach(el => el.style.display = '');
+
+      // 用 JPEG 0.85 壓縮，清晰度夠又不會超大
+      const imgData = canvas.toDataURL('image/jpeg', 0.85);
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 12;
+      const imgW = pageW - margin * 2;
+      const imgH = (canvas.height * imgW) / canvas.width;
+
+      if (imgH <= pageH - margin * 2) {
+        pdf.addImage(imgData, 'JPEG', margin, margin, imgW, imgH);
+      } else {
+        let srcYpx = 0;
+        const pageHpx = ((pageH - margin * 2) / imgW) * canvas.width;
+        while (srcYpx < canvas.height) {
+          const sliceHpx = Math.min(pageHpx, canvas.height - srcYpx);
+          const sliceCanvas = document.createElement('canvas');
+          sliceCanvas.width = canvas.width;
+          sliceCanvas.height = sliceHpx;
+          sliceCanvas.getContext('2d').drawImage(canvas, 0, srcYpx, canvas.width, sliceHpx, 0, 0, canvas.width, sliceHpx);
+          pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.85), 'JPEG', margin, margin, imgW, (sliceHpx / canvas.width) * imgW);
+          srcYpx += sliceHpx;
+          if (srcYpx < canvas.height) pdf.addPage();
+        }
+      }
+
+      pdfBase64 = pdf.output('datauristring').split(',')[1];
+    } catch(pdfErr) {
+      document.querySelector('.report-toolbar').style.display='';
+      document.querySelectorAll('.no-print').forEach(el=>el.style.display='');
+      throw new Error('PDF 產生失敗，未傳送申報。請確認網路可載入 PDF 元件，或使用列印功能。');
+
+    }
+
+    // ── 壓縮身分證圖片 ──────────────────────────────────────
+    function compressImage(src, maxW, quality) {
+      return new Promise(resolve => {
+        if (!src || !src.startsWith('data:')) { resolve(''); return; }
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const c = document.createElement('canvas');
+          c.width = img.width * scale;
+          c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', quality).split(',')[1]);
+        };
+        img.onerror = () => resolve('');
+        img.src = src;
+      });
+    }
+
+    showLoading('壓縮圖片中...');
+    const frontSrc = frontImg?.src?.startsWith('data:') ? frontImg.src : '';
+    const backSrc  = backImg?.src?.startsWith('data:')  ? backImg.src  : '';
+    const [frontB64, backB64] = await Promise.all([
+      compressImage(frontSrc, 800, 0.75),
+      compressImage(backSrc,  800, 0.75),
+    ]);
+
+    showLoading('申報資料上傳中...');
+
+    const payload = {
+      action: 'submitReport',
+      confirmed:true,
+      扣繳稅額:Number(document.getElementById('r-tax').value.replace(/,/g,''))||0,
+      健保額:Number(document.getElementById('r-health').value.replace(/,/g,''))||0,
+      requestId: 'report-' + _currentReportRecords.map(r=>r.id).sort().join('_'),
+      訂單編號清單: _currentReportRecords.map(r=>r.num),
+      勞報單月份: monthLabel,
+      小團主編號: currentUser.id,
+      小團主姓名: currentUser.name,
+      姓名: name,
+      身分證: document.getElementById('r-id')?.value || '',
+      手機: document.getElementById('r-phone')?.value || '',
+      戶籍地址: document.getElementById('r-addr1')?.value || '',
+      通訊地址: document.getElementById('r-addr2')?.value || '',
+      分潤金額: totalComm,
+      銀行代碼: payment.bankCode,
+      銀行名稱: payment.bankName,
+      銀行帳號: payment.bankAccount,
+      戶名: payment.bankHolder,
+      身分證正面: frontB64 ? `data:image/jpeg;base64,${frontB64}` : '',
+      身分證反面: backB64  ? `data:image/jpeg;base64,${backB64}`  : '',
+      pdfBase64: pdfBase64,
+    };
+
+    const reportIds = new Set(_currentReportRecords.map(r=>r.id));
+    saveLocalRecords(reportUser.id,getLocalRecords(reportUser.id).map(r=>reportIds.has(r.id)?{...r,reportState:'uncertain'}:r));
+    const result = await memberRequest('submitReport',payload);
+    hideLoading();
+
+    if (result.success) {
+      btn.textContent = '✓ 已送出';
+      showToast('勞報單已送出，等待塔塔轉帳'+(result.notificationSent===false?'（Email 通知暫未成功，後台已有紀錄）':''));
+      document.getElementById('report-profile-status').textContent='已送出 · '+result.reportId+' · '+result.status;
+      selectedReportIds.clear();
+      const recs = getLocalRecords(reportUser.id).map(r => {
+        if (_currentReportRecords.find(cr => cr.id === r.id)) { r.status='已請款'; r.submitted = true; r.reportState = 'submitted'; r.reportSubmittedAt = new Date().toISOString(); }
+        return r;
+      });
+      saveLocalRecords(reportUser.id, recs);
+      renderMyRecords(); updateSummaryFromLocal();
+    } else {
+      throw new Error(result.error || '送出失敗');
+    }
+  } catch(e) {
+    hideLoading();
+    btn.disabled = false;
+    btn.textContent = '✓ 送出申報';
+    alert(`送出失敗：${e.message}\n\n若已開始傳送，請先與管理員確認收件情況，再手動回傳，避免重複申報。`);
+  }
+}
+
+function closeModal() {
+  if (document.getElementById('btn-submit-report')?.textContent === '送出中...') return showToast('申報處理中，請稍候');
+  document.getElementById('report-modal').style.display = 'none';
+  document.body.style.overflow = '';
+  const btn = document.getElementById('btn-submit-report');
+  if (btn) { btn.disabled = false; btn.textContent = '✓ 送出申報'; }
+}
+
+// ============================================================
+// CHINESE NUMBER
+// ============================================================
+const CN = ['零','壹','貳','參','肆','伍','陸','柒','捌','玖'];
+const CU = ['','拾','佰','仟','萬','拾萬','佰萬','仟萬','億'];
+function toChinese(n) {
+  n = Math.round(Number(n));
+  if (!Number.isSafeInteger(n) || n < 0 || n > 999999999999) return '';
+  if (!n) return '零';
+  const units=['','萬','億'];
+  function group(v) {
+    let out='',zero=false;
+    for(let p=3;p>=0;p--) {
+      const d=Math.floor(v/10**p)%10;
+      if(d) { if(zero && out) out+='零'; out+=CN[d]+['','拾','佰','仟'][p]; zero=false; }
+      else if(out) zero=true;
+    }
+    return out;
+  }
+  let result='',last=0,hadGap=false;
+  for(let i=2;i>=0;i--) {
+    const v=Math.floor(n/(10000**i))%10000;
+    if(v) { if(result && (hadGap || v<1000)) result+='零'; result+=group(v)+units[i]; last=i; hadGap=false; }
+    else if(result) hadGap=true;
+  }
+  return result;
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--dark);color:white;padding:0.6rem 1.5rem;font-size:0.85rem;z-index:300;letter-spacing:0.05em;opacity:0;transition:opacity 0.3s;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  setTimeout(() => t.style.opacity = '0', 2500);
+}
+
+
+// ============================================================
+// SIGNATURE PAD
+// ============================================================
+let sigDrawing = false;
+let sigCtx = null;
+
+function initSignaturePad() {
+  const oldCanvas = document.getElementById('sig-canvas');
+  if (!oldCanvas) return;
+  const canvas = oldCanvas.cloneNode(true);
+  oldCanvas.replaceWith(canvas);
+  // Set actual pixel size
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * window.devicePixelRatio;
+  canvas.height = 70 * window.devicePixelRatio;
+  sigCtx = canvas.getContext('2d');
+  sigCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  sigCtx.strokeStyle = '#1a1a1a';
+  sigCtx.lineWidth = 1.8;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return { x: src.clientX - r.left, y: src.clientY - r.top };
+  }
+
+  canvas.addEventListener('mousedown', e => { sigDrawing=true; const p=getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x,p.y); hideSigPlaceholder(); });
+  canvas.addEventListener('mousemove', e => { if(!sigDrawing)return; const p=getPos(e); sigCtx.lineTo(p.x,p.y); sigCtx.stroke(); });
+  canvas.addEventListener('mouseup', ()=>sigDrawing=false);
+  canvas.addEventListener('mouseleave', ()=>sigDrawing=false);
+
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); sigDrawing=true; const p=getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x,p.y); hideSigPlaceholder(); }, {passive:false});
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if(!sigDrawing)return; const p=getPos(e); sigCtx.lineTo(p.x,p.y); sigCtx.stroke(); }, {passive:false});
+  canvas.addEventListener('touchend', ()=>sigDrawing=false);
+}
+
+function hideSigPlaceholder() {
+  const ph = document.getElementById('sig-placeholder');
+  if (ph) ph.style.display = 'none';
+}
+
+function clearSignature() {
+  const canvas = document.getElementById('sig-canvas');
+  if (!sigCtx) return;
+  sigCtx.clearRect(0, 0, canvas.width, canvas.height);
+  const ph = document.getElementById('sig-placeholder');
+  if (ph) ph.style.display = '';
+}
+
+// ============================================================
+// ID CARD UPLOAD WITH WATERMARK
+// ============================================================
+function previewID(input, previewId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      // Draw onto canvas with watermark
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+
+      // Draw original image
+      ctx.drawImage(img, 0, 0);
+
+      // Single subtle diagonal watermark
+      const text = '僅限塔團有限公司請款使用';
+      const fontSize = Math.max(16, Math.round(img.width / 22));
+      ctx.save();
+      ctx.translate(img.width / 2, img.height / 2);
+      ctx.rotate(-Math.PI / 10);
+      ctx.font = `bold ${fontSize}px "Noto Sans TC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = '#cc3300';
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+
+      // Show watermarked image
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      const previewEl = document.getElementById(previewId);
+      previewEl.src = dataUrl;
+      previewEl.style.display = 'block';
+
+      // Hide placeholder
+      const phId = previewId.replace('preview','placeholder');
+      const ph = document.getElementById(phId);
+      if (ph) ph.style.display = 'none';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+
+function showLoading(msg) { document.getElementById('loading-text').textContent=msg||'處理中...'; document.getElementById('loading').classList.add('show'); }
+function hideLoading() { document.getElementById('loading').classList.remove('show'); }
+
+// ============================================================
+// 專案合作連結
+// ============================================================
+let _projLinkData = null;
+
+function updateProjPreview() {
+  const amount = parseFloat(document.getElementById('proj-amount').value) || 0;
+  const prev = document.getElementById('proj-preview');
+  if (amount <= 0) { prev.style.display = 'none'; return; }
+  document.getElementById('proj-preview-amount').textContent = `NT$${amount.toLocaleString()}`;
+  prev.style.display = 'flex';
+}
+
+function generateProjectLink() {
+  const name   = document.getElementById('proj-name').value.trim();
+  const amount = parseFloat(document.getElementById('proj-amount').value) || 0;
+  const title  = document.getElementById('proj-title').value.trim();
+  const date   = document.getElementById('proj-date').value;
+  const note   = document.getElementById('proj-note').value.trim();
+
+  if (!name)   { alert('請填寫合作對象姓名'); return; }
+  if (!title)  { alert('請填寫專案名稱'); return; }
+  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 100000000) { alert('合作金額請填寫有效正整數'); return; }
+  if (!date)   { alert('請選擇合作日期'); return; }
+
+  if (location.protocol === 'file:') return alert('本機檔案路徑無法供對方開啟。請先將系統部署至可存取的 HTTPS 網址，再產生合作連結。');
+  const data = { name, amount, title, date, note };
+  _projLinkData = data;
+
+  // 用 URL-safe base64 編碼
+  const jsonStr = JSON.stringify(data);
+  const encoded = btoa(unescape(encodeURIComponent(jsonStr)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  const base = 'https://tata-flow-commission-20261130.tatashih.chatgpt.site/';
+  const url = `${base}#proj=${encoded}`;
+
+  document.getElementById('proj-link-text').textContent = url;
+  document.getElementById('proj-link-card').style.display = '';
+}
+
+function copyProjLink() {
+  const text = document.getElementById('proj-link-text').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('✓ 連結已複製'));
+}
+
+function openProjLink() {
+  const text = document.getElementById('proj-link-text').textContent;
+  window.open(text, '_blank');
+}
+
+function clearProjForm() {
+  ['proj-name','proj-amount','proj-title','proj-note'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('proj-preview').style.display = 'none';
+  document.getElementById('proj-link-card').style.display = 'none';
+}
+
+// ── 對方打開連結時，顯示填寫頁面 ──────────────────────────
+function checkProjectFormMode() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#proj=')) return false;
+
+  try {
+    const encoded = hash.slice(6);
+    // 還原 URL-safe base64
+    const b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = b64 + '='.repeat((4 - b64.length % 4) % 4);
+    const data = JSON.parse(decodeURIComponent(escape(atob(padded))));
+    if (!data || typeof data.name !== 'string' || typeof data.title !== 'string' || !validDate(data.date) || !Number.isSafeInteger(data.amount) || data.amount <= 0 || data.amount > 100000000) throw new Error('無效合作資料');
+    showProjectForm(data);
+    return true;
+  } catch(e) {
+    console.error('連結解析失敗', e);
+    return false;
+  }
+}
+
+let activeProjectData = null;
+function showProjectForm(data) {
+  activeProjectData = {...data};
+  // 隱藏整個登入/app，顯示獨立填寫頁面
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'none';
+
+  const d = new Date(data.date);
+  const rocYear = d.getFullYear() - 1911;
+  const monthLabel = `${rocYear}年${d.getMonth()+1}月`;
+  const cn = toChinese(data.amount);
+
+  const page = document.createElement('div');
+  page.id = 'proj-form-page';
+  page.style.cssText = 'min-height:100vh;background:#faf8f5;';
+  page.innerHTML = `
+    <div style="background:#2a2118;padding:0.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between;">
+      <span style="color:white;font-family:'Noto Serif TC',serif;font-size:1rem;letter-spacing:0.1em;">TATA FLOW</span>
+      <span style="color:#e8d5b0;font-size:0.8rem;">專案合作勞務報酬單</span>
+    </div>
+    <div style="max-width:700px;margin:0 auto;padding:1.5rem;">
+      <div style="background:white;border:1px solid #ddd5c5;padding:0.75rem 1rem;margin-bottom:1rem;font-size:0.82rem;color:#5a4a3a;line-height:1.6;">
+        📋 請先向塔塔確認合作內容與金額，再填寫資料與送出勞務報酬單。
+      </div>
+
+      <!-- 勞報單本體 -->
+      <div id="proj-labor-doc" style="background:white;border:1px solid #ddd5c5;padding:1.5rem 2rem;font-family:'Noto Sans TC',sans-serif;font-size:13px;line-height:1.6;color:#000;">
+        <h2 style="text-align:center;font-size:20px;font-weight:bold;margin-bottom:0.3rem;letter-spacing:0.1em;">塔團有限公司 勞務報酬單</h2>
+        <div style="text-align:center;font-size:13px;margin-bottom:1rem;color:#555;">${data.date} 專案合作</div>
+        <div style="margin-bottom:0.75rem;font-size:13px;">所得內容：□ 團購抽佣　☑ 專案合作　□ 其他</div>
+
+        <table style="width:100%;border-collapse:collapse;margin-bottom:0.6rem;">
+          <tr>
+            <td style="border:1px solid #333;padding:0.35rem 0.6rem;width:28%;">所得人姓名：<br><input type="text" id="pf-name" value="${esc(data.name)}" style="border:none;outline:none;font-family:inherit;font-size:13px;width:100%;background:transparent;"></td>
+            <td style="border:1px solid #333;padding:0.35rem 0.6rem;width:36%;">身分證字號：<br><input type="text" id="pf-id" placeholder="請填寫" style="border:none;outline:none;font-family:inherit;font-size:13px;width:100%;background:transparent;"></td>
+            <td style="border:1px solid #333;padding:0.35rem 0.6rem;">聯絡手機：<br><input type="text" id="pf-phone" placeholder="請填寫" style="border:none;outline:none;font-family:inherit;font-size:13px;width:100%;background:transparent;"></td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #333;padding:0.35rem 0.6rem;">戶籍地址：<br><input type="text" id="pf-addr1" placeholder="請填寫" style="border:none;outline:none;font-family:inherit;font-size:13px;width:100%;background:transparent;"></td>
+            <td colspan="2" style="border:1px solid #333;padding:0.35rem 0.6rem;">通訊地址（扣繳憑單寄送地址）：<br><input type="text" id="pf-addr2" placeholder="如同戶籍則填同上" style="border:none;outline:none;font-family:inherit;font-size:13px;width:100%;background:transparent;"></td>
+          </tr>
+        </table>
+
+        <table style="width:100%;border-collapse:collapse;margin-bottom:0.6rem;">
+          <tr><td style="border:1px solid #333;padding:0.35rem 0.7rem;">專案名稱/內容：${esc(data.title)}${data.note ? '（'+esc(data.note)+'）' : ''}</td></tr>
+          <tr><td style="border:1px solid #333;padding:0.35rem 0.7rem;">合作費用：NT$ <strong style="color:#c0392b;">${data.amount.toLocaleString()}</strong> 元整</td></tr>
+          <tr><td style="border:1px solid #333;padding:0.35rem 0.7rem;">代扣繳稅率：${data.amount>=20000?'10':'0'} %　代扣繳金額：NT$ ${data.amount>=20000?Math.round(data.amount*0.1).toLocaleString():'0'} 元整　<span style="font-size:11px;">（原系統試算，須經會計確認）</span></td></tr>
+          <tr><td style="border:1px solid #333;padding:0.35rem 0.7rem;">二代健保：${data.amount>=20000?'2.11':'0'} %　代扣繳金額：NT$ ${data.amount>=20000?Math.round(data.amount*0.0211).toLocaleString():'0'} 元整　<span style="font-size:11px;">（原系統試算，須經會計確認）</span></td></tr>
+        </table>
+
+        <div style="font-weight:bold;font-size:13px;margin:0.6rem 0;">茲收到塔團有限公司支付本人之報酬，共計新台幣 ${[...cn].join(' ')} 元 整</div>
+
+        <!-- 簽名 -->
+        <div style="display:flex;border:1px solid #333;margin:0.6rem 0;">
+          <div style="padding:0.7rem 1rem;background:#f5e6a3;flex:2;font-weight:bold;">領款人</div>
+          <div style="flex:3;position:relative;min-height:70px;">
+            <canvas id="pf-sig-canvas" style="display:block;width:100%;height:70px;cursor:crosshair;touch-action:none;"></canvas>
+            <div id="pf-sig-placeholder" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;color:#aaa;pointer-events:none;white-space:nowrap;">← 請在此處手寫簽名</div>
+            <button onclick="clearProjSig()" style="position:absolute;bottom:4px;right:6px;background:none;border:1px solid #ccc;font-size:10px;padding:1px 6px;cursor:pointer;color:#999;">清除</button>
+          </div>
+          <div style="padding:0.7rem 1rem;background:#e0e0e0;flex:2;font-size:12px;">領款日期：${monthLabel}</div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:#555;margin-bottom:0.5rem;">請附身分證影本（外籍人士請附居留證/護照影本）</div>
+
+        <!-- 身分證 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;">
+          <div class="id-cell" style="border:1px solid #333;border-right:none;padding:0.5rem;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:0.4rem;" onclick="document.getElementById('pf-id-front').click()">
+            <input type="file" id="pf-id-front" accept="image/*" style="display:none" onchange="pfPreviewID(this,'pf-front-img','pf-front-ph')">
+            <img id="pf-front-img" src="" style="display:none;max-width:100%;max-height:130px;object-fit:contain;">
+            <div id="pf-front-ph" style="display:flex;flex-direction:column;align-items:center;color:#aaa;gap:0.3rem;font-size:12px;">
+              <div style="font-size:20px;">＋</div><div>身分證正面影本</div><div style="font-size:10px;">點擊上傳</div>
+            </div>
+          </div>
+          <div class="id-cell" style="border:1px solid #333;padding:0.5rem;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:0.4rem;" onclick="document.getElementById('pf-id-back').click()">
+            <input type="file" id="pf-id-back" accept="image/*" style="display:none" onchange="pfPreviewID(this,'pf-back-img','pf-back-ph')">
+            <img id="pf-back-img" src="" style="display:none;max-width:100%;max-height:130px;object-fit:contain;">
+            <div id="pf-back-ph" style="display:flex;flex-direction:column;align-items:center;color:#aaa;gap:0.3rem;font-size:12px;">
+              <div style="font-size:20px;">＋</div><div>身分證反面影本</div><div style="font-size:10px;">點擊上傳</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 銀行帳號 -->
+        <div style="margin-top:0.6rem;border:1px solid #333;padding:0.6rem 1rem;">
+          <div style="font-weight:bold;margin-bottom:0.6rem;font-size:13px;">匯款資訊（銀行轉帳）：</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <tr>
+              <td style="border:1px solid #999;padding:0.3rem 0.6rem;background:#f5f0e8;width:22%;white-space:nowrap;">銀行代碼</td>
+              <td style="border:1px solid #999;padding:0.3rem 0.6rem;"><input type="text" id="pf-bank-code" placeholder="例：004" style="border:none;outline:none;font-family:inherit;font-size:12px;width:100%;"></td>
+              <td style="border:1px solid #999;padding:0.3rem 0.6rem;background:#f5f0e8;width:22%;white-space:nowrap;">銀行名稱</td>
+              <td style="border:1px solid #999;padding:0.3rem 0.6rem;"><input type="text" id="pf-bank-name" placeholder="例：台灣銀行" style="border:none;outline:none;font-family:inherit;font-size:12px;width:100%;"></td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #999;padding:0.3rem 0.6rem;background:#f5f0e8;">帳戶號碼</td>
+              <td colspan="3" style="border:1px solid #999;padding:0.3rem 0.6rem;"><input type="text" id="pf-bank-account" placeholder="請填寫完整帳號" style="border:none;outline:none;font-family:inherit;font-size:12px;width:100%;"></td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #999;padding:0.3rem 0.6rem;background:#f5f0e8;">戶名</td>
+              <td colspan="3" style="border:1px solid #999;padding:0.3rem 0.6rem;"><input type="text" id="pf-bank-holder" placeholder="請填寫戶名" style="border:none;outline:none;font-family:inherit;font-size:12px;width:100%;"></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 送出按鈕 -->
+      <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <button onclick="submitProjectForm(activeProjectData)" style="background:#c9a96e;color:#2a2118;border:none;padding:0.85rem 2rem;font-family:'Noto Serif TC',serif;font-size:0.95rem;font-weight:600;cursor:pointer;letter-spacing:0.1em;" id="pf-submit-btn">✓ 送出勞報單</button>
+      </div>
+      <div style="font-size:0.75rem;color:#8a7a6a;margin-top:0.75rem;">送出後塔塔會收到你填寫的完整勞報單 PDF</div>
+    </div>
+  `;
+  document.body.appendChild(page);
+
+  // 初始化簽名板
+  setTimeout(() => {
+    const canvas = document.getElementById('pf-sig-canvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * window.devicePixelRatio;
+    canvas.height = 70 * window.devicePixelRatio;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    let drawing = false;
+    function pos(e) { const r=canvas.getBoundingClientRect(),s=e.touches?e.touches[0]:e; return {x:s.clientX-r.left,y:s.clientY-r.top}; }
+    canvas.addEventListener('mousedown', e=>{drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);document.getElementById('pf-sig-placeholder').style.display='none';});
+    canvas.addEventListener('mousemove', e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+    canvas.addEventListener('mouseup', ()=>drawing=false);
+    canvas.addEventListener('mouseleave', ()=>drawing=false);
+    canvas.addEventListener('touchstart', e=>{e.preventDefault();drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);document.getElementById('pf-sig-placeholder').style.display='none';},{passive:false});
+    canvas.addEventListener('touchmove', e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();},{passive:false});
+    canvas.addEventListener('touchend', ()=>drawing=false);
+  }, 200);
+}
+
+function clearProjSig() {
+  const canvas = document.getElementById('pf-sig-canvas');
+  if (canvas) { canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height); }
+  document.getElementById('pf-sig-placeholder').style.display = '';
+}
+
+function pfPreviewID(input, imgId, phId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      // 浮水印
+      const text = '僅限塔團有限公司請款使用';
+      const fs = Math.max(16, Math.round(img.width/22));
+      ctx.save();
+      ctx.translate(img.width/2, img.height/2);
+      ctx.rotate(-Math.PI/10);
+      ctx.font = `bold ${fs}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.globalAlpha = 0.22; ctx.fillStyle = '#cc3300';
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+      const el = document.getElementById(imgId);
+      el.src = c.toDataURL('image/jpeg', 0.9);
+      el.style.display = 'block';
+      document.getElementById(phId).style.display = 'none';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function submitProjectForm(data) {
+  const guard = document.getElementById('pf-submit-btn');
+  if (!guard || guard.disabled) return;
+  const attemptKey='project_submission_'+window.location.hash;
+  if (S.get(attemptKey)) return alert('此合作單已送出或待確認，請先向管理員核對，避免重複申報。');
+  const name    = document.getElementById('pf-name')?.value.trim();
+  const idNum   = document.getElementById('pf-id')?.value.trim();
+  const phone   = document.getElementById('pf-phone')?.value.trim();
+  const addr1   = document.getElementById('pf-addr1')?.value.trim();
+  const addr2   = document.getElementById('pf-addr2')?.value.trim();
+  const bankCode = document.getElementById('pf-bank-code')?.value.trim();
+  const bankName = document.getElementById('pf-bank-name')?.value.trim();
+  const bankAccount = document.getElementById('pf-bank-account')?.value.trim();
+  const bankHolder  = document.getElementById('pf-bank-holder')?.value.trim();
+
+  if (!name || !phone || !addr1 || !bankCode || !bankHolder) return alert('請完整填寫姓名、聯絡資料與銀行資訊');
+  if (document.getElementById('pf-sig-placeholder').style.display !== 'none') return alert('請先完成簽名');
+  if (!document.getElementById('pf-front-img').src.startsWith('data:') || !document.getElementById('pf-back-img').src.startsWith('data:')) return alert('請上傳身分證正反面');
+  if (!idNum)   { alert('請填寫身分證字號'); return; }
+  if (!bankAccount) { alert('請填寫銀行帳號'); return; }
+
+  const APPS_SCRIPT_URL = getAppsScriptUrl();
+  if (!APPS_SCRIPT_URL) { alert('系統尚未設定，請聯絡塔塔'); return; }
+
+  const btn = document.getElementById('pf-submit-btn');
+  btn.disabled = true; btn.textContent = '送出中...';
+
+  // 生成 PDF
+  let pdfBase64 = '';
+  try {
+    const { jsPDF } = window.jspdf;
+    const laborDoc = document.getElementById('proj-labor-doc');
+
+    // 強制固定寬度截圖，避免手機版面跑掉
+    const origWidth = laborDoc.style.width;
+    const origMaxWidth = laborDoc.style.maxWidth;
+    laborDoc.style.width = '750px';
+    laborDoc.style.maxWidth = '750px';
+
+    const canvas = await html2canvas(laborDoc, {
+      scale: 2, useCORS: true, allowTaint: true,
+      backgroundColor: '#ffffff', logging: false,
+      width: 750,
+      windowWidth: 750,
+      onclone: clonedDoc => {
+        const doc = clonedDoc.getElementById('proj-labor-doc');
+        if (doc) { doc.style.width='750px'; doc.style.maxWidth='750px'; doc.style.padding='20px 28px'; }
+        clonedDoc.querySelectorAll('td,th').forEach(td => {
+          td.style.height='auto'; td.style.overflow='visible';
+          td.style.whiteSpace='normal'; td.style.minHeight='28px';
+        });
+        clonedDoc.querySelectorAll('input[type="text"],input:not([type])').forEach(inp => {
+          const span = clonedDoc.createElement('span');
+          span.textContent = inp.value;
+          span.style.cssText = 'display:inline;font-family:inherit;font-size:inherit;color:#000;';
+          inp.parentNode.replaceChild(span, inp);
+        });
+        clonedDoc.querySelectorAll('.id-cell img').forEach(img => {
+          img.style.maxWidth='100%'; img.style.maxHeight='130px'; img.style.display='block';
+        });
+      }
+    });
+
+    // 恢復原始寬度
+    laborDoc.style.width = origWidth;
+    laborDoc.style.maxWidth = origMaxWidth;
+
+    const pdf = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 12;
+    const imgW = pageW - margin * 2;
+    const imgH = (canvas.height * imgW) / canvas.width;
+
+    if (imgH <= pageH - margin * 2) {
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', margin, margin, imgW, imgH);
+    } else {
+      let srcYpx = 0;
+      const pageHpx = ((pageH - margin * 2) / imgW) * canvas.width;
+      while (srcYpx < canvas.height) {
+        const sliceHpx = Math.min(pageHpx, canvas.height - srcYpx);
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = sliceHpx;
+        sliceCanvas.getContext('2d').drawImage(canvas, 0, srcYpx, canvas.width, sliceHpx, 0, 0, canvas.width, sliceHpx);
+        pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.85), 'JPEG', margin, margin, imgW, (sliceHpx / canvas.width) * imgW);
+        srcYpx += sliceHpx;
+        if (srcYpx < canvas.height) pdf.addPage();
+      }
+    }
+    pdfBase64 = pdf.output('datauristring').split(',')[1];
+  } catch(e) {
+    const doc=document.getElementById('proj-labor-doc'); if(doc) {doc.style.width='';doc.style.maxWidth='';}
+    btn.disabled=false; btn.textContent='✓ 送出勞報單';
+    alert('PDF 產生失敗，未送出資料。請確認網路後再試。'); return;
+  }
+
+  // 壓縮身分證
+  async function compressImg(src) {
+    return new Promise(resolve => {
+      if (!src||!src.startsWith('data:')) { resolve(''); return; }
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 800/img.width);
+        const c = document.createElement('canvas');
+        c.width=img.width*scale; c.height=img.height*scale;
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        resolve(c.toDataURL('image/jpeg',0.75).split(',')[1]);
+      };
+      img.onerror = () => resolve('');
+      img.src = src;
+    });
+  }
+
+  const frontSrc = document.getElementById('pf-front-img')?.src || '';
+  const backSrc  = document.getElementById('pf-back-img')?.src || '';
+  const [frontB64, backB64] = await Promise.all([compressImg(frontSrc), compressImg(backSrc)]);
+
+  const d = new Date(data.date);
+  const rocYear = d.getFullYear()-1911;
+  const monthLabel = `${rocYear}年${d.getMonth()+1}月`;
+
+  try {
+    S.set(attemptKey,'uncertain');
+    const res = await fetchWithTimeout(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        action: 'submitReport',
+      requestId: 'project-' + window.location.hash.slice(6),
+        勞報單月份: monthLabel,
+        小團主編號: '專案合作',
+        小團主姓名: name,
+        姓名: name,
+        身分證: idNum,
+        手機: phone,
+        戶籍地址: addr1,
+        通訊地址: addr2,
+        分潤金額: data.amount,
+        銀行代碼: bankCode,
+        銀行名稱: bankName,
+        銀行帳號: bankAccount,
+        戶名: bankHolder,
+        身分證正面: frontB64 ? `data:image/jpeg;base64,${frontB64}` : '',
+        身分證反面: backB64  ? `data:image/jpeg;base64,${backB64}`  : '',
+        pdfBase64,
+      }),
+    });
+    if (!res.ok) throw new Error('伺服器未確認，請聯絡管理員核對');
+    const result = await res.json();
+    if (result.success === true) {
+      S.set(attemptKey,'submitted');
+      btn.textContent = '✓ 已送出';
+      document.querySelector('#proj-form-page .btn-row, #proj-form-page button')?.remove();
+      const thanks = document.createElement('div');
+      thanks.style.cssText = 'margin-top:1rem;background:#eafaf1;border:1px solid #a9dfbf;padding:1rem;color:#1e8449;font-size:0.9rem;';
+      thanks.textContent = '✓ 勞報單已成功送出！塔塔收到後會與你確認匯款。';
+      document.querySelector('#proj-form-page > div:last-child')?.appendChild(thanks);
+    } else { throw new Error(result.error); }
+  } catch(e) {
+    btn.disabled = false; btn.textContent = '✓ 送出勞報單';
+    alert('送出失敗，請稍後再試。');
+  }
+}
+
+
+function renderAdmin() {
+  if (!currentUser?.isAdmin) return;
+  renderProductsList();
+  renderAgentsList();
+  const url = S.get('apps_script_url') || '';
+  const el = document.getElementById('apps-script-url');
+  if (el) el.value = url;
+}
+
+function saveScriptUrl() {
+  if (!currentUser?.isAdmin) return;
+  const url = document.getElementById('apps-script-url').value.trim();
+  if (url && !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)) return alert('請使用 Apps Script 正式部署的 https://script.google.com/macros/s/…/exec 網址');
+  S.set('apps_script_url', url);
+  const ind = document.getElementById('save-url-indicator');
+  ind.classList.add('show'); setTimeout(() => ind.classList.remove('show'), 2000);
+}
+
+async function useCloudProducts() {
+  if (!currentUser?.isAdmin || !confirm('恢復從 Google Sheet 讀取產品設定？本機產品設定將在讀取成功後更新。')) return;
+  productBackup(S.get('product_draft')||getProducts(),'手動使用雲端前');S.set('product_draft',null); await loadProductSelect(); renderProductsList();
+}
+function renderProductsList(products) {
+  preserveLegacyProducts();
+  const draft=S.get('product_draft');
+  products=products||draft||getProducts();
+  document.getElementById('product-recovery').hidden=!(S.get('product_history')||[]).length;
+  document.getElementById('product-order-status').textContent=draft?'已保留尚未同步的產品草稿，請確認後儲存至雲端。':'產品設定已從雲端載入；調整後請儲存。';
+  document.getElementById('products-list').innerHTML = products.map((p,i)=>`
+    <div class="product-row" data-product-id="${esc(p.id)}">
+      <input class="pname-input" aria-label="產品名稱" type="text" value="${esc(p.name)}" id="pname-${i}">
+      <input class="prate-input" aria-label="分潤比例" type="number" min="0" max="100" value="${esc(p.rate)}" id="prate-${i}">
+      <span class="unit">%</span>
+      <div class="product-actions">
+        <button type="button" class="product-move move-up" onclick="moveProduct(this,-1)" aria-label="上移 ${esc(p.name)}">上移</button>
+        <button type="button" class="product-move move-down" onclick="moveProduct(this,1)" aria-label="下移 ${esc(p.name)}">下移</button>
+        <button type="button" class="product-move" onclick="removeProduct(this)">刪除</button>
+      </div>
+    </div>
+  `).join('');
+  updateProductMoveButtons();
+}
+function collectProductRows() {
+  return Array.from(document.querySelectorAll('#products-list .product-row'),row=>({
+    id:row.dataset.productId,
+    name:row.querySelector('.pname-input').value.trim(),
+    rate:row.querySelector('.prate-input').value === '' ? NaN : Number(row.querySelector('.prate-input').value)
+  }));
+}
+function updateProductMoveButtons() {
+  const rows=Array.from(document.querySelectorAll('#products-list .product-row'));
+  rows.forEach((row,i)=>{
+    row.querySelector('.move-up').disabled=i===0;
+    row.querySelector('.move-down').disabled=i===rows.length-1;
+  });
+}
+function productDraftChanged(message='產品設定已調整') {
+  S.set('product_draft',collectProductRows());
+  document.getElementById('product-order-status').textContent=message+'，請按「儲存產品設定」套用。';
+  document.getElementById('save-product-indicator').classList.remove('show');
+}
+function moveProduct(button,direction) {
+  if(!currentUser?.isAdmin || ![-1,1].includes(direction)) return;
+  const row=button.closest('.product-row');
+  const sibling=direction===-1?row.previousElementSibling:row.nextElementSibling;
+  if(!sibling) return;
+  if(direction===-1) row.parentNode.insertBefore(row,sibling);
+  else row.parentNode.insertBefore(sibling,row);
+  updateProductMoveButtons();
+  productDraftChanged('產品順序已調整');
+}
+function addProduct() {
+  if(!currentUser?.isAdmin) return;
+  const products=collectProductRows();
+  products.push({id:makeId(),name:'新產品',rate:10});
+  renderProductsList(products); productDraftChanged();
+}
+function removeProduct(button) {
+  if(!currentUser?.isAdmin) return;
+  button.closest('.product-row').remove();
+  updateProductMoveButtons(); productDraftChanged();
+}
+function restoreProductBackup(){
+ if(!currentUser?.isAdmin||productSaveInFlight)return;
+ const backups=S.get('product_history')||[];
+ if(!backups.length)return alert('此瀏覽器沒有可還原的備份');
+ const current=JSON.stringify(getProducts());
+ const backup=backups.find(b=>JSON.stringify(b.products)!==current)||backups[0];
+ if(!confirm('還原 '+backup.at.slice(0,16).replace('T',' ')+' 的「'+backup.reason+'」？將先載入為草稿，儲存後才會更新雲端。'))return;
+ S.set('product_draft',backup.products);renderProductsList(backup.products);productDraftChanged('已還原備份');
+}
+async function saveProducts() {
+  if (!currentUser?.isAdmin||productSaveInFlight) return;
+  const next=collectProductRows();
+  if (!next.length||next.some(p=>!p.name || !p.id || !Number.isFinite(p.rate) || p.rate<0 || p.rate>100)||new Set(next.map(p=>p.name)).size!==next.length) return alert('請確認產品名稱不重複，且分潤比例為 0–100%');
+  productSaveInFlight=true;
+  S.set('product_draft',next);productBackup(getProducts(),'儲存前');
+  const controls=Array.from(document.querySelectorAll('#products-list input,#products-list button,[onclick="saveProducts()"],[onclick="addProduct()"],[onclick="useCloudProducts()"]'));
+  controls.forEach(el=>el.disabled=true);
+  document.getElementById('product-order-status').textContent='正在儲存至雲端…';
+  try{
+    const result=await memberRequest('saveProducts',{products:next});
+    productBackup(next,'成功儲存');S.set('products',result.products);S.set('products_override',false);S.set('product_draft',null);populateProducts(result.products);renderProductsList(result.products);
+    document.getElementById('product-order-status').textContent='已儲存至雲端，所有團主重新載入後會使用相同產品與順序。';
+    const ind=document.getElementById('save-product-indicator');ind.classList.add('show');setTimeout(()=>ind.classList.remove('show'),2000);
+  }catch(e){document.getElementById('product-order-status').textContent='雲端儲存失敗，草稿已保留，請重試。';alert(e.message);}
+  finally{productSaveInFlight=false;controls.forEach(el=>el.disabled=false);updateProductMoveButtons();}
+}
+
+async function renderAgentsList(){
+ if(!currentUser?.isAdmin)return;
+ try{const result=await memberRequest('agents');S.set('agents_public',result.agents);renderAgentRows(result.agents);}catch(e){document.getElementById('agents-body').textContent=e.message;}
+}
+function renderAgentRows(agents){document.getElementById('agents-body').innerHTML=agents.map((a,i)=>`<tr data-agent-id="${esc(a.id)}"><td><input id="aid-${i}" value="${esc(a.id)}" ${a.isNew?'':'readonly'} aria-label="團主編號"></td><td><input id="aname-${i}" value="${esc(a.name)}" aria-label="團主姓名"></td><td><input id="apw-${i}" type="password" autocomplete="new-password" placeholder="留空保留原密碼" aria-label="新密碼"></td><td>${a.id===currentUser.id?'ADMIN':a.isNew?'儲存後啟用':`<button class="btn-secondary" data-agent-id="${esc(a.id)}" data-disabled="${!a.disabled}" onclick="toggleAgentDisabled(this)">${a.disabled?'重新啟用':'停用'}</button>`}</td></tr>`).join('');}
+function addAgent(){const rows=Array.from(document.querySelectorAll('#agents-body tr'));const agents=rows.map((r,i)=>({id:document.getElementById('aid-'+i).value,name:document.getElementById('aname-'+i).value}));let n=1;while(agents.some(a=>a.id==='TF'+String(n).padStart(3,'0')))n++;agents.push({id:'TF'+String(n).padStart(3,'0'),name:'新小團主',isNew:true});renderAgentRows(agents);}
+async function saveAgents(){if(!currentUser?.isAdmin)return;const agents=Array.from(document.querySelectorAll('#agents-body tr'),(_,i)=>({id:document.getElementById('aid-'+i).value.trim(),name:document.getElementById('aname-'+i).value.trim(),password:document.getElementById('apw-'+i).value}));try{await memberRequest('saveAgents',{agents});showToast('帳號設定已更新；若變更自己的密碼，請重新登入。');await renderAgentsList();}catch(e){alert(e.message);}}
+async function toggleAgentDisabled(button){if(!confirm('確認'+(button.dataset.disabled==='true'?'停用':'重新啟用')+'此帳號？既有訂單與申報資料會保留。'))return;try{await memberRequest('setAgentDisabled',{id:button.dataset.agentId,disabled:button.dataset.disabled==='true'});await renderAgentsList();}catch(e){alert(e.message);}}
+function esc(value) { return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function taipeiToday() { return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+function validDate(value) { return typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value; }
+function makeId() { return globalThis.crypto?.randomUUID?.() || 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2); }
+function orderKey(value) { return String(value??'').trim().toLocaleUpperCase(); }
+function sum(rows,key) { return rows.reduce((total,row)=>total+(Number(row[key])||0),0); }
+function calcCommission(amount,rate) { return Math.round(Number(amount)*Number(rate)/100); }
+function isClaimable(r) { return r.status==='已核准' && !r.submitted && r.reportState !== 'uncertain' && r.syncState === 'synced'; }
+async function fetchWithTimeout(url,options={}) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),25000);
+  try { return await fetch(url,{...options,signal:controller.signal}); } finally { clearTimeout(timer); }
+}
+function sheetDate(value) {
+  if (typeof value !== 'string') return '';
+  const google=value.match(/^Date\((\d+),(\d+),(\d+)/);
+  if(google) return `${google[1]}-${String(Number(google[2])+1).padStart(2,'0')}-${google[3].padStart(2,'0')}`;
+  const date=value.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  return date ? `${date[1]}-${date[2].padStart(2,'0')}-${date[3].padStart(2,'0')}` : '';
+}
+function sheetNumber(value) { return Number(String(value??'').replace(/[,\s%]/g,'')); }
+function mergeRecords(local,remote,uid) {
+  const merged=local.map(r=>({...r}));
+  for(const sr of remote) {
+    if(!sr || typeof sr!=='object') continue;
+    const owner=String(sr['小團主編號']??sr.agentId??uid).trim();
+    if(owner!==uid) continue;
+    const num=String(sr['訂單編號']??sr.num??'').trim();
+    if(!num) continue;
+    const old=merged.find(r=>orderKey(r.num)===orderKey(num));
+    const status=String(sr['審核狀態']??sr.status??old?.status??'待審核');
+    const allowed=['待審核','已核准','已放款','已請款','已退回','已駁回'];
+    if(old) {
+      old.syncState='synced';
+      const correctedAmount=sr['訂單金額']??sr.amount, correctedRate=sr['分潤比例']??sr.rate, correctedCommission=sr['分潤金額']??sr.commission;
+      if(correctedAmount!=null && Number.isFinite(sheetNumber(correctedAmount)) && sheetNumber(correctedAmount)>0) old.amount=sheetNumber(correctedAmount);
+      if(correctedRate!=null && Number.isFinite(sheetNumber(correctedRate)) && sheetNumber(correctedRate)>=0 && sheetNumber(correctedRate)<=100) old.rate=sheetNumber(correctedRate);
+      if(correctedCommission!=null && Number.isFinite(sheetNumber(correctedCommission)) && sheetNumber(correctedCommission)>=0) old.commission=sheetNumber(correctedCommission);
+      if(allowed.includes(status)) old.status=status;
+      continue;
+    }
+    const date=sheetDate(sr['訂單日期']??sr.date);
+    const amount=sheetNumber(sr['訂單金額']??sr.amount);
+    const rate=sheetNumber(sr['分潤比例']??sr.rate);
+    const rawCommission=sr['分潤金額']??sr.commission;
+    const commission=rawCommission==null?calcCommission(amount,rate):sheetNumber(rawCommission);
+    if(!validDate(date)||!Number.isFinite(amount)||amount<=0||!Number.isFinite(commission)||commission<0||!Number.isFinite(rate)||rate<0||rate>100) continue;
+    merged.push({id:'sheet-'+uid+'-'+num,num,date,amount,rate,commission,agentId:uid,
+      agentName:String(sr['小團主姓名']??sr.agentName??''),productName:String(sr['產品名稱']??sr.productName??''),
+      note:String(sr['備註']??sr.note??''),status:allowed.includes(status)?status:'待審核',syncState:'synced',submitted:status==='已請款'});
+  }
+  return merged;
+}
+async function sendPendingRecord(id) {
+  if (!currentUser || orderBusy) return;
+  const uid=currentUser.id;
+  const record=getLocalRecords(uid).find(r=>r.id===id);
+  if(!record || record.syncState!=='pending') return;
+  orderBusy=true;
+  try {
+    const rows=await fetchSheetRecords(uid);
+    saveLocalRecords(uid,mergeRecords(getLocalRecords(uid),rows,uid));
+    if(getLocalRecords(uid).find(r=>r.id===id)?.syncState==='synced') return showToast('此筆已在雲端，無需重送');
+    await syncOrder(record,uid);
+    showToast('訂單已同步');
+  } catch(e) { showToast('尚未確認同步，請重新整理或向管理員核對'); }
+  finally { orderBusy=false; if(currentUser?.id===uid) { renderMyRecords(); updateSummaryFromLocal(); } }
+}
+function downloadFile(name,content,type) {
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a'); a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function csvCell(value) {
+  let text=String(value??'');
+  if(/^[\s]*[=+\-@\t\r]/.test(text)) text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+function exportRecordsCSV() {
+  const records=filteredRecords();
+  if(!records.length) return showToast('目前沒有可匯出的紀錄');
+  const rows=[['日期','訂單編號','產品','訂單金額','分潤比例(%)','分潤金額','審核狀態','申報狀態','同步狀態','備註'],
+    ...records.map(r=>[r.date,r.num,r.productName,r.amount,r.rate,r.commission,r.status,r.submitted?'已送申報':'未申報',r.syncState==='synced'?'已同步':'待確認',r.note])];
+  downloadFile('TATA-FLOW-'+taipeiToday()+'.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function backupRecords() {
+  if(!currentUser) return;
+  downloadFile('TATA-FLOW-'+currentUser.id+'-'+taipeiToday()+'.json',JSON.stringify({version:6,agentId:currentUser.id,exportedAt:new Date().toISOString(),records:getLocalRecords(currentUser.id)},null,2),'application/json');
+}
+async function restoreRecords(input) {
+  const file=input.files[0]; if(!file || !currentUser) return;
+  const uid=currentUser.id;
+  try {
+    if(file.size>10*1024*1024) throw new Error('備份檔上限 10 MB');
+    const data=JSON.parse(await file.text());
+    if(currentUser?.id!==uid) return;
+    if(data.agentId!==uid || !Array.isArray(data.records)) throw new Error('請使用目前帳號匯出的訂單備份');
+    const records=getLocalRecords(uid), keys=new Set(records.map(r=>orderKey(r.num)));
+    let added=0;
+    for(const r of data.records) {
+      if(!r || typeof r.num!=='string'||!r.num.trim()||!validDate(r.date)||!Number.isFinite(r.amount)||r.amount<=0||!Number.isFinite(r.commission)||r.commission<0||!Number.isFinite(r.rate)||r.rate<0||r.rate>100) throw new Error('備份內含無效訂單，未匯入任何資料');
+      if(keys.has(orderKey(r.num))) continue;
+      records.push({id:makeId(),num:r.num,date:r.date,productName:String(r.productName||''),productId:String(r.productId||''),amount:r.amount,rate:r.rate,commission:r.commission,note:String(r.note||''),agentId:uid,agentName:currentUser.name,status:'待審核',submitted:Boolean(r.submitted),reportState:r.reportState==='uncertain'?'uncertain':undefined,syncState:'uncertain'});
+      keys.add(orderKey(r.num)); added++;
+    }
+    if(!added) return showToast('沒有新增訂單，重複編號已略過');
+    if(!confirm(`新增 ${added} 筆本機訂單，既有訂單不覆蓋。匯入後將從雲端重新核對審核狀態，是否繼續？`)) return;
+    saveLocalRecords(uid,records); await loadMyRecords(); showToast(`已匯入 ${added} 筆訂單`);
+  } catch(e) { alert('匯入失敗：'+e.message); } finally { input.value=''; }
+}
+document.querySelectorAll('.tab').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});});
+document.querySelectorAll('.field').forEach(field=>{const label=field.querySelector('label'),control=field.querySelector('input,select');if(label&&control?.id) label.htmlFor=control.id;});
+
+let adminReviewMode='orders',adminReviewAgents=new Map();
+let adminReviewPage=1,adminReviewRows=[],adminReviewTotal=0,adminReviewRun=0,adminReviewStale=true,adminReviewBusy=false,adminReviewDecision=null,adminSearchTimer;
+
+function populateReviewAgents(agents){
+  const select=document.getElementById('review-agent'),selected=select.value;
+  agents.forEach(a=>{if(a&&typeof a.id==='string'&&typeof a.name==='string')adminReviewAgents.set(a.id,a.name);});
+  select.replaceChildren(new Option('全部團主',''));
+  Array.from(adminReviewAgents).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([id,name])=>select.add(new Option(name+(id.startsWith('name:')?'':'（'+id+'）'),id)));
+  select.value=selected;
+}
+function setAdminReviewMode(mode){
+  if(!['orders','reports'].includes(mode)||adminReviewBusy)return;
+  clearTimeout(adminSearchTimer);adminReviewMode=mode;adminReviewRows=[];adminReviewTotal=0;adminReviewPage=1;
+  ['review-count','review-pending','review-approved','review-commission'].forEach(id=>document.getElementById(id).textContent='—');
+  ['orders','reports'].forEach(m=>{const button=document.getElementById('review-mode-'+m);button.classList.toggle('active',m===mode);button.setAttribute('aria-pressed',String(m===mode));});
+  document.getElementById('review-tools').dataset.mode=mode;
+  document.getElementById('review-status-field').style.display=mode==='reports'?'none':'';
+  document.getElementById('review-search').value='';
+  document.querySelector('label[for="review-month"]').textContent=mode==='reports'?'申報月份':'訂單月份';
+  document.querySelector('label[for="review-search"]').textContent=mode==='reports'?'申報內容':'訂單／產品';
+  document.getElementById('review-search').placeholder=mode==='reports'?'搜尋申報月份或標題':'搜尋訂單編號或產品';
+  const labels=mode==='reports'?['申報郵件','申報月份','同月多次申報','申報金額（含可能重送）']:['符合條件訂單','待審核','已核准','符合條件分潤'];
+  labels.forEach((text,i)=>document.getElementById('review-label-'+i).textContent=text);
+  (mode==='reports'?['封','個月','封']:['筆','筆','筆']).forEach((text,i)=>document.getElementById('review-unit-'+i).textContent=text);
+  document.getElementById('review-mode-description').textContent=mode==='reports'?'保留每次實際送出的勞報單郵件；同月多封可能是重送或補件，已申報不等於已付款。':'顯示所有既有訂單，可選擇團主再核對。';
+  document.getElementById('review-table-head').innerHTML=mode==='reports'?'<tr><th>團主</th><th>申報月份／送出時間</th><th>申報金額</th><th>申報紀錄</th><th colspan="2">原始資料</th></tr>':'<tr><th>團主／訂單</th><th>日期／產品</th><th>訂單金額</th><th>分潤</th><th>狀態／審核註記</th><th>操作</th></tr>';
+  loadAdminOrders(1);
+}
+
+function queueAdminSearch(){clearTimeout(adminSearchTimer);adminSearchTimer=setTimeout(()=>loadAdminOrders(1),350);}
+async function adminReviewRequest(payload){
+  const res=await fetchWithTimeout('/api/admin/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,sessionToken:memberSession})});
+  let result;try{result=await res.json();}catch(e){throw new Error('審核服務回應異常，請稍後重試。');}
+  if(!res.ok || result.success!==true){const error=new Error(result.error||'審核服務尚未就緒');error.setupRequired=result.setupRequired;throw error;}
+  return result;
+}
+async function loadAdminOrders(page=adminReviewPage){
+  if(!currentUser?.isAdmin || adminReviewBusy)return;
+  const run=++adminReviewRun,uid=currentUser.id;
+  adminReviewStale=true;renderAdminOrders();
+  const message=document.getElementById('review-message'),refresh=document.getElementById('review-refresh');
+  message.textContent=adminReviewMode==='reports'?'正在讀取歷史申報紀錄…':'正在讀取 Google Sheet 訂單紀錄…';message.dataset.tone='';refresh.disabled=true;
+  try{
+    const result=await adminReviewRequest({operation:adminReviewMode==='reports'?'reports':'list',agentId:document.getElementById('review-agent').value,page:Math.max(1,Number(page)||1),query:document.getElementById('review-search').value.trim(),month:document.getElementById('review-month').value,status:adminReviewMode==='reports'?'':document.getElementById('review-status').value});
+    if(run!==adminReviewRun||currentUser?.id!==uid)return;
+    if(!Array.isArray(result.records)||!result.summary)throw new Error('訂單回應格式不正確');
+    populateReviewAgents(result.agents||[]);
+    adminReviewRows=result.records;adminReviewPage=result.page;adminReviewTotal=result.total;adminReviewStale=false;
+    document.getElementById('review-count').textContent=Number(result.total).toLocaleString();
+    document.getElementById('review-pending').textContent=Number((adminReviewMode==='reports'?result.summary.months:result.summary.pending)||0).toLocaleString();
+    document.getElementById('review-approved').textContent=Number((adminReviewMode==='reports'?result.summary.possibleRepeat:result.summary.approved)||0).toLocaleString();
+    document.getElementById('review-commission').textContent=Number((adminReviewMode==='reports'?result.summary.amount:result.summary.commission)||0).toLocaleString();
+    message.textContent=(adminReviewMode==='reports'?'已讀取歷史申報郵件'+(result.summary.unknownAmount?'（部分金額未辨識，未計入合計）':''):'已讀取雲端最新資料')+' · '+new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei'});message.dataset.tone='';
+  }catch(e){
+    if(run!==adminReviewRun||currentUser?.id!==uid)return;
+    message.textContent=e.setupRequired?'審核服務尚未完成串接。完成 Google 管理帳號登入與後端部署後，即可在此直接審核；目前沒有變更任何雲端訂單。':e.message+' 以下如有紀錄為上次資料，暫停審核，請重新整理。';
+    message.dataset.tone='warning';
+  }finally{if(run===adminReviewRun&&currentUser?.id===uid){refresh.disabled=false;renderAdminOrders();}}
+}
+function renderAdminOrders(){
+  const body=document.getElementById('review-orders-body');
+  if(!adminReviewRows.length){body.innerHTML='<tr><td colspan="6" class="empty-state">'+(adminReviewStale?'尚未取得雲端資料':adminReviewMode==='reports'?'此條件下沒有申報紀錄':'此條件下沒有訂單')+'</td></tr>';}
+  else if(adminReviewMode==='reports')body.innerHTML=adminReviewRows.map(r=>`<tr><td><strong>${esc(r.agentName)}</strong><span class="sync-label">${esc(r.agentId.startsWith('name:')?'歷史合作對象':r.agentId)}</span></td><td>${esc(r.month)}<span class="sync-label">${esc(new Date(r.submittedAt).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}))}</span></td><td>${r.amount===null?'未辨識金額':'NT$'+Number(r.amount).toLocaleString()}</td><td><span class="status-badge">${esc(r.paymentStatus||'已申報')}</span><span class="sync-label">${r.source==='portal'?'本次 '+(r.orderNumbers||[]).length+' 筆訂單':'付款狀態未由郵件確認'}</span>${r.possibleRepeat?'<span class="sync-label warn">同月多封，請核對是否重送</span>':''}</td><td colspan="2">${r.source==='portal'?`<button class="btn-secondary" data-report-id="${esc(r.id)}" onclick="openPaymentDetails(this.dataset.reportId)">查看請款／匯款資料</button>`:''}${r.emailUrl?`<a class="notion-link" href="${esc(r.emailUrl)}" target="_blank" rel="noopener noreferrer">查看原始申報與附件</a>`:''}</td></tr>`).join('');
+  else body.innerHTML=adminReviewRows.map((r,i)=>{
+    const editable=['待審核','已核准','已退回','已駁回'].includes(r.status);
+    return `<tr><td><strong>${esc(r.agentName)}</strong><span class="sync-label">${esc(r.agentId)}</span><span class="sync-label">${esc(r.num)}</span></td><td>${esc(r.date)}<span class="sync-label">${esc(r.productName)}</span><span class="sync-label">${esc(r.note||'')}</span></td><td>NT$${Number(r.amount).toLocaleString()}</td><td><strong>NT$${Number(r.commission).toLocaleString()}</strong><span class="sync-label">${esc(r.rate)}%</span></td><td><span class="status-badge status-${esc(r.status)}">${esc(r.status)}</span>${r.reviewNote?`<details class="review-audit"><summary>審核紀錄</summary><p>${esc(r.reviewNote)}</p></details>`:''}</td><td>${editable?`<div class="review-row-actions"><button class="btn-secondary" ${adminReviewStale||adminReviewBusy||r.status==='已核准'?'disabled':''} onclick="openAdminReview(${i},'已核准')">核准</button><button class="btn-secondary review-reject" ${adminReviewStale||adminReviewBusy||r.status==='已退回'?'disabled':''} onclick="openAdminReview(${i},'已退回')">退回</button></div>`:'<span class="sync-label">已進入請款流程</span>'}</td></tr>`;
+  }).join('');
+  const pages=Math.max(1,Math.ceil(adminReviewTotal/50));
+  document.getElementById('review-page-info').textContent=`第 ${adminReviewPage} / ${pages} 頁 · 共 ${adminReviewTotal} 筆`;
+  document.getElementById('review-prev').disabled=adminReviewPage<=1||adminReviewBusy||adminReviewStale;
+  document.getElementById('review-next').disabled=adminReviewPage>=pages||adminReviewBusy||adminReviewStale;
+}
+function openAdminReview(index,status){
+  if(!currentUser?.isAdmin||adminReviewStale||adminReviewBusy||adminReviewMode!=='orders')return;
+  const record=adminReviewRows[index];if(!record||!['已核准','已退回'].includes(status))return;
+  clearTimeout(adminSearchTimer);
+  adminReviewDecision={record:{...record},status,requestId:makeId()};
+  document.getElementById('review-dialog-title').textContent=status==='已核准'?'核准這筆訂單':'退回這筆訂單';
+  document.getElementById('review-dialog-summary').textContent=`${record.agentName} · ${record.num} · 分潤 NT$${Number(record.commission).toLocaleString()}`;
+  const note=document.getElementById('review-decision-note');note.value='';note.required=status==='已退回';note.disabled=false;
+  document.getElementById('review-note-required').textContent=status==='已退回'?'（必填）':'（選填）';
+  document.getElementById('review-decision-error').textContent='';document.getElementById('review-confirm').disabled=false;document.getElementById('review-confirm').textContent='確認更新';document.getElementById('review-cancel').disabled=false;
+  document.getElementById('review-dialog').showModal();
+}
+async function confirmAdminReview(){
+  if(!currentUser?.isAdmin||!adminReviewDecision||adminReviewBusy||adminReviewStale)return;
+  const note=document.getElementById('review-decision-note').value.trim();
+  if(adminReviewDecision.status==='已退回'&&!note)return;
+  const decision=adminReviewDecision,uid=currentUser.id;
+  adminReviewBusy=true;
+  const button=document.getElementById('review-confirm');button.disabled=true;button.textContent='更新中…';document.getElementById('review-cancel').disabled=true;
+  try{
+    await adminReviewRequest({operation:'review',requestId:decision.requestId,rowNumber:decision.record.rowNumber,fingerprint:decision.record.fingerprint,status:decision.status,note});
+    if(currentUser?.id!==uid)return;
+    document.getElementById('review-dialog').close();showToast('已更新雲端審核狀態');
+    adminReviewBusy=false;adminReviewDecision=null;await loadAdminOrders();
+  }catch(e){
+    adminReviewStale=true;renderAdminOrders();
+    document.getElementById('review-decision-error').textContent=e.message+' 請關閉視窗並重新整理，確認狀態後再操作，系統不會自動重送。';
+    button.textContent='請先重新整理';
+    document.getElementById('review-cancel').disabled=false;
+    document.getElementById('review-message').textContent='本次更新未確認完成，請重新整理核對雲端狀態。';document.getElementById('review-message').dataset.tone='warning';
+  }finally{adminReviewBusy=false;}
+}
+document.getElementById('review-dialog').addEventListener('cancel',e=>{if(adminReviewBusy)e.preventDefault();});
+
+let memberSession='',memberProfile=null,profileDraft={},profileBusy=false,profileLoadRun=0,reportLoadRun=0,profilePadReady=false,paymentReport=null;
+const selectedReportIds=new Set();
+const paymentProfileFields=[['name','姓名'],['id','身分證／居留證字號'],['phone','聯絡手機'],['addr1','戶籍地址'],['addr2','通訊地址'],['bankCode','銀行代碼'],['bankName','銀行名稱'],['bankAccount','銀行帳號'],['bankHolder','戶名']];
+async function memberRequest(operation,args={}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),operation==='submitReport'?60000:30000);
+ try{const response=await fetch('/api/member',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...args,operation,sessionToken:memberSession}),signal:controller.signal});const result=await response.json();if(!response.ok||result.success!==true)throw Error(result.error||'操作未確認完成');return result;}
+ catch(e){throw Error(e.name==='AbortError'?'連線逾時，請先重新整理確認狀態':e.message||'連線失敗');}finally{clearTimeout(timer);}
+}
+async function loadPaymentProfile(){
+ if(!currentUser)return;const uid=currentUser.id,run=++profileLoadRun;profilePadReady=false;
+ document.getElementById('profile-fields').innerHTML=paymentProfileFields.map(([key,label])=>`<div class="field"><label for="profile-${key}">${label}</label><input id="profile-${key}" maxlength="300" autocomplete="off"></div>`).join('');
+ const message=document.getElementById('profile-message');message.textContent='正在載入私密請款資料…';
+ try{const result=await memberRequest('profileGet');if(currentUser?.id!==uid||run!==profileLoadRun)return;memberProfile=result.profile;profileDraft={...(result.profile||{})};paymentProfileFields.forEach(([k])=>document.getElementById('profile-'+k).value=profileDraft[k]||'');refreshProfileImages();document.getElementById('profile-consent').checked=false;message.textContent=memberProfile?'已載入雲端資料；更新後請重新保存。':'尚未保存資料，請上傳證件與簽名。';initProfilePad();}
+ catch(e){if(currentUser?.id===uid){message.textContent=e.message;message.dataset.tone='warning';}}
+}
+function refreshProfileImages(){['front','back','signature'].forEach(k=>{const image=document.getElementById('profile-'+k+'-img');image.hidden=!profileDraft[k];if(profileDraft[k])image.src=profileDraft[k];else image.removeAttribute('src');});}
+function preparePaymentImage(file,isID){return new Promise((resolve,reject)=>{
+ if(!file||!['image/jpeg','image/png'].includes(file.type)||file.size>10*1024*1024)return reject(Error('請使用 10 MB 以下的 PNG 或 JPG 圖片'));
+ const reader=new FileReader();reader.onerror=()=>reject(Error('讀取圖片失敗'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(Error('圖片格式無法讀取'));img.onload=()=>{if(img.width*img.height>40000000)return reject(Error('圖片尺寸過大，請先縮小'));const scale=Math.min(1,(isID?1280:1400)/img.width,(isID?1280:500)/img.height),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);if(isID){ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(-Math.PI/10);ctx.font=`bold ${Math.max(18,Math.round(canvas.width/22))}px sans-serif`;ctx.textAlign='center';ctx.fillStyle='rgba(170,35,35,.35)';ctx.fillText('僅限塔團有限公司請款使用',0,0);ctx.restore();}const data=canvas.toDataURL(isID?'image/jpeg':'image/png',.85);if(data.length>1000000)return reject(Error('圖片仍過大，請縮小後再上傳'));resolve(data);};img.src=reader.result;};reader.readAsDataURL(file);
+});}
+async function uploadProfileImage(input,key){const uid=currentUser?.id;try{const data=await preparePaymentImage(input.files[0],key!=='signature');if(currentUser?.id!==uid)return;profileDraft[key]=data;refreshProfileImages();document.getElementById('profile-message').textContent='圖片已準備，請按「保存請款資料」。';}catch(e){alert(e.message);}finally{input.value='';}}
+function initProfilePad(){if(profilePadReady)return;const old=document.getElementById('profile-signature-canvas'),canvas=old.cloneNode(true);old.replaceWith(canvas);const width=Math.max(250,canvas.getBoundingClientRect().width);canvas.width=width*devicePixelRatio;canvas.height=130*devicePixelRatio;const ctx=canvas.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.lineCap='round';let drawing=false,moved=false;
+ const pos=e=>{const rect=canvas.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top];};
+ canvas.addEventListener('pointerdown',e=>{drawing=true;moved=false;canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...pos(e));});canvas.addEventListener('pointermove',e=>{if(drawing){ctx.lineTo(...pos(e));ctx.stroke();moved=true;}});canvas.addEventListener('pointerup',()=>{if(drawing&&moved){profileDraft.signature=canvas.toDataURL('image/png');refreshProfileImages();}drawing=false;});canvas.addEventListener('pointercancel',()=>drawing=false);profilePadReady=true;
+}
+function clearProfileSignature(){delete profileDraft.signature;refreshProfileImages();const c=document.getElementById('profile-signature-canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);}
+async function savePaymentProfile(){
+ if(!currentUser||profileBusy)return;if(!document.getElementById('profile-consent').checked)return alert('請先確認證件與簽名的使用用途');
+ const profile={consent:true};paymentProfileFields.forEach(([k])=>profile[k]=document.getElementById('profile-'+k).value.trim());['front','back','signature'].forEach(k=>profile[k]=profileDraft[k]||'');
+ if(['front','back','signature'].some(k=>!profile[k]))return alert('請提供證件正反面與簽名');
+ const uid=currentUser.id;profileBusy=true;document.getElementById('profile-save').disabled=true;
+ try{const result=await memberRequest('profileSave',{profile});if(currentUser?.id!==uid)return;memberProfile=result.profile;profileDraft={...result.profile};document.getElementById('profile-message').textContent='已保存至私密雲端；之後每張勞報單會自動帶入。';showToast('請款資料已保存');}catch(e){alert(e.message);}finally{profileBusy=false;document.getElementById('profile-save').disabled=false;}
+}
+function drawSavedReportSignature(src,uid,run){return new Promise(resolve=>{if(!src)return resolve();const image=new Image();image.onload=()=>{if(currentUser?.id===uid&&run===reportLoadRun&&sigCtx){const canvas=document.getElementById('sig-canvas'),w=canvas.width/devicePixelRatio,h=canvas.height/devicePixelRatio,scale=Math.min(w/image.width,h/image.height);sigCtx.clearRect(0,0,w,h);sigCtx.drawImage(image,(w-image.width*scale)/2,(h-image.height*scale)/2,image.width*scale,image.height*scale);hideSigPlaceholder();}resolve();};image.onerror=()=>resolve();image.src=src;});}
+function setReportIDImage(key,src){if(!src)return;const img=document.getElementById('id-'+key+'-preview');img.src=src;img.style.display='block';document.getElementById('id-'+key+'-placeholder').style.display='none';}
+async function applyPaymentProfile(){
+ if(!currentUser)return;const uid=currentUser.id,run=++reportLoadRun;const message=document.getElementById('report-profile-status');message.textContent='正在帶入常用請款資料…';
+ try{const result=await memberRequest('profileGet');if(currentUser?.id!==uid||run!==reportLoadRun||document.getElementById('report-modal').style.display!=='block')return;memberProfile=result.profile;const p=memberProfile;if(!p){message.textContent='尚未保存常用資料，可先填寫，或至「我的請款資料」設定。';return;}paymentProfileFields.forEach(([k])=>{const id={'name':'r-name','id':'r-id','phone':'r-phone','addr1':'r-addr1','addr2':'r-addr2','bankCode':'r-bank-code','bankName':'r-bank-name','bankAccount':'r-bank-account','bankHolder':'r-bank-holder'}[k];document.getElementById(id).value=p[k]||'';});setReportIDImage('front',p.front);setReportIDImage('back',p.back);await drawSavedReportSignature(p.signature,uid,run);message.textContent='已帶入本人保存的資料與簽名，請核對本次訂單及金額再送出。';}
+ catch(e){message.textContent='常用資料載入失敗：'+e.message+'；也可手動填寫。';}
+}
+async function saveCurrentReportProfile(){
+ if(!currentUser||profileBusy)return;if(document.getElementById('sig-placeholder').style.display!=='none')return alert('請先簽名');
+ if(!confirm('確認將這份表單中的個人資料、證件與本人簽名保存為常用請款資料，供本人之後逐張確認使用？'))return;
+ const p={consent:true};const map={name:'r-name',id:'r-id',phone:'r-phone',addr1:'r-addr1',addr2:'r-addr2',bankCode:'r-bank-code',bankName:'r-bank-name',bankAccount:'r-bank-account',bankHolder:'r-bank-holder'};Object.entries(map).forEach(([k,id])=>p[k]=document.getElementById(id).value.trim());p.front=document.getElementById('id-front-preview').src;p.back=document.getElementById('id-back-preview').src;p.signature=document.getElementById('sig-canvas').toDataURL('image/png');
+ try{const result=await memberRequest('profileSave',{profile:p});memberProfile=result.profile;document.getElementById('report-profile-status').textContent='常用資料已保存至私密雲端。';showToast('常用證件與簽名已保存');}catch(e){alert(e.message);}
+}
+function toggleReportSelection(id,checked){if(checked)selectedReportIds.add(id);else selectedReportIds.delete(id);updateReportSelection();}
+function updateReportSelection(){if(!currentUser)return;const records=getLocalRecords(currentUser.id);Array.from(selectedReportIds).forEach(id=>{if(!records.some(r=>r.id===id&&isClaimable(r)))selectedReportIds.delete(id);});const selected=records.filter(r=>selectedReportIds.has(r.id));document.getElementById('selected-report-summary').textContent=`已選 ${selected.length} 筆 · 分潤 NT$${sum(selected,'commission').toLocaleString()}`;document.getElementById('selected-report-generate').disabled=!selected.length;}
+function selectVisibleReportOrders(){filteredRecords().filter(isClaimable).forEach(r=>selectedReportIds.add(r.id));renderMyRecords();}
+function selectMonthReportOrders(ym){getLocalRecords(currentUser.id).filter(r=>r.date?.slice(0,7)===ym&&isClaimable(r)).forEach(r=>selectedReportIds.add(r.id));renderMyRecords();}
+function clearReportSelection(){selectedReportIds.clear();renderMyRecords();}
+function generateSingleReport(id){generateMonthlyReport(null,[id]);}
+function generateSelectedReport(){generateMonthlyReport(null,Array.from(selectedReportIds));}
+async function openPaymentDetails(id){
+ try{const result=await memberRequest('reportDetails',{reportId:id});paymentReport=result.report;const r=paymentReport,bank=r.bank;document.getElementById('payment-dialog-content').innerHTML=`<p>${esc(r.name)} · ${esc(r.id)}</p><p>本次分潤 <strong>NT$${Number(r.amount).toLocaleString()}</strong> · ${esc(r.status)}</p><p>申報扣繳稅額 NT$${Number(r.tax||0).toLocaleString()} · 健保額 NT$${Number(r.health||0).toLocaleString()}</p><p>本次應轉帳 <strong>NT$${Number(r.netAmount??r.amount).toLocaleString()}</strong>（扣繳金額請核對 PDF）</p><p>訂單：${r.orderNumbers.map(esc).join('、')}</p><div class="card" style="margin-top:1rem"><p>銀行：${esc(bank.code)} ${esc(bank.name)}</p><p>帳號：<strong>${esc(bank.account)}</strong></p><p>戶名：${esc(bank.holder)}</p></div><div class="btn-row"><button class="btn-secondary" onclick="downloadPaymentPDF()">下載本次勞報單 PDF</button></div>${r.status==='待轉帳'?'<label class="profile-consent"><input id="payment-confirm-paid" type="checkbox">我已自行完成本次轉帳，確認標記為已轉帳。</label><button class="btn-submit" id="payment-mark-paid" onclick="markPaymentPaid()">標記已轉帳</button>':''}<p class="review-hint">此處只記錄轉帳結果，不會執行銀行轉帳。</p><p id="payment-action-message" role="status"></p>`;document.getElementById('payment-dialog').showModal();}catch(e){alert(e.message);}
+}
+async function downloadPaymentPDF(){try{const r=await memberRequest('reportPDF',{reportId:paymentReport.id});const binary=atob(r.pdfBase64),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));downloadFile(r.filename,bytes,'application/pdf');}catch(e){alert(e.message);}}
+async function markPaymentPaid(){if(!paymentReport||!document.getElementById('payment-confirm-paid').checked)return alert('請先確認已完成轉帳');const button=document.getElementById('payment-mark-paid');button.disabled=true;try{await memberRequest('markPaid',{reportId:paymentReport.id,version:paymentReport.version,confirmed:true});document.getElementById('payment-dialog').close();showToast('已標記完成轉帳');await loadAdminOrders();}catch(e){document.getElementById('payment-action-message').textContent=e.message+'，請重新載入核對。';}}
+
+</script>
+<script>
+// No passwords or provider tokens are stored in this page.
+const wbKey=location.hash.slice(1),wbPending=new Map();let wbParentOrigin='',wbAuthenticated=false;
+const wbTrustedOrigin=o=>/^https:\/\/([a-z0-9-]+-)?script\.googleusercontent\.com$/.test(o)||o==='https://script.google.com';
+window.addEventListener('message',e=>{if(e.source!==parent||!wbTrustedOrigin(e.origin)||e.data?.type!=='TF_COMMISSION_RESPONSE'||e.data.key!==wbKey)return;const p=wbPending.get(e.data.requestId);if(!p)return;wbParentOrigin=e.origin;wbPending.delete(e.data.requestId);clearTimeout(p.timer);e.data.error?p.reject(Error(e.data.error)):p.resolve(e.data.result);});
+function wbRequest(channel,operation,args={}){
+  if(parent===window||!/^[a-f0-9-]{36}$/.test(wbKey))return Promise.reject(Error('請從夥伴工作台登入，再開啟分潤系統。'));
+  return new Promise((resolve,reject)=>{const requestId=crypto.randomUUID(),timer=setTimeout(()=>{wbPending.delete(requestId);reject(Error('連線逾時，請重新整理核對；請勿重複送出。'));},90000);wbPending.set(requestId,{resolve,reject,timer});parent.postMessage({type:'TF_COMMISSION_REQUEST',key:wbKey,requestId,channel,operation,args},wbParentOrigin||'*');});
+}
+async function memberRequest(operation,args={}){if(operation==='login'||['saveAgents','setAgentDisabled','agents'].includes(operation))throw Error('請由工作台管理夥伴帳號。');return wbRequest('member',operation,args);}
+async function adminReviewRequest(payload){const {operation,...args}=payload;return wbRequest('admin',operation,args);}
+async function doLogin(){document.getElementById('login-error').textContent='請從夥伴工作台登入。';}
+function doLogout(){parent.postMessage({type:'TF_WORKBENCH_LOGOUT',key:wbKey},wbParentOrigin);}
+async function wbStart(){
+  document.querySelector('#login-screen h2').textContent='正在連結分潤系統';
+  document.querySelectorAll('#login-screen input,#login-screen button,#login-screen label').forEach(e=>e.hidden=true);
+  try{
+    const r=await wbRequest('member','bootstrap');currentUser=r.user;wbAuthenticated=true;
+    memberSession='workbench';memberProfile=null;selectedReportIds.clear();
+    localStorage.removeItem('tataf_agents');
+    document.getElementById('login-screen').style.display='none';document.getElementById('app-screen').style.display='block';
+    document.getElementById('user-display').textContent=currentUser.name+'（'+currentUser.id+'）';
+    for(const id of ['admin-tab','project-tab','review-tab'])document.getElementById(id).style.display=currentUser.isAdmin?'':'none';
+    document.getElementById('order-date').value=taipeiToday();switchTab('input');await loadProductSelect();await loadMyRecords();
+    document.querySelector('#tab-admin .admin-section:last-child')?.setAttribute('hidden','');
+  }catch(e){document.querySelector('#login-screen h2').textContent='分潤連線尚未完成';document.getElementById('login-error').textContent=e.message;}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wbStart);else wbStart();
+
+</script></body>
+</html>
