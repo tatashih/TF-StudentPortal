@@ -2138,6 +2138,10 @@ strong { font-weight: 700; color: var(--terra); }
 button.wave-chapter-link{font-family:inherit;text-align:left;width:100%;cursor:pointer}
 button.wave-chapter-link[aria-pressed="true"]{border-color:var(--terra);background:var(--brand-pale)}
 
+/* TF_STUDENT_ADMIN_STYLES */
+.tf-admin-entry{display:block;background:transparent;border:1px solid var(--border,#e5d5c6);color:var(--muted,#79685d);border-radius:8px;padding:10px 14px;min-height:44px;font:inherit;font-size:14px;cursor:pointer;text-align:center;width:100%;margin-top:14px}.sidebar-footer .tf-admin-entry{margin:0 0 10px}#tf-student-admin-dialog{width:min(1160px,calc(100% - 28px));max-width:none;height:min(920px,calc(100dvh - 32px));max-height:none;padding:0;border:1px solid #dfcbbb;border-radius:20px;background:#fbf6ef;color:#39291f;overflow:hidden;z-index:100000}#tf-student-admin-dialog::backdrop{background:#30221bb3}#tf-student-admin-dialog[open]{display:flex;flex-direction:column}#tf-student-admin-dialog .tf-admin-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 22px;border-bottom:1px solid #e5d5c6;flex:none}#tf-student-admin-dialog .tf-admin-dialog-header span{font:12px Georgia,serif;letter-spacing:2px;color:#9b6547}#tf-student-admin-dialog h2{font-size:22px;margin:4px 0 0;color:#39291f}#tf-student-admin-dialog button{min-height:44px;padding:8px 16px;border:1px solid #ddc8b5;border-radius:8px;background:#fffaf4;color:#624734;font:inherit;font-size:14px;cursor:pointer}#tf-student-admin-dialog .tf-admin-dialog-help{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 22px;background:#f5eadb;flex:none;font-size:13px}#tf-student-admin-dialog .tf-admin-dialog-help p{margin:0;color:#79685d}#tf-student-admin-dialog a{color:#a25132;text-underline-offset:3px;white-space:nowrap}#tf-admin-frame-wrap{flex:1;min-height:0}#tf-admin-frame-wrap iframe{display:block;width:100%;height:100%;border:0;background:#fbf6ef}#tf-admin-frame-wrap .tf-admin-preview-message{padding:28px;font:16px/1.8 sans-serif;color:#624734}@media(max-width:600px){#tf-student-admin-dialog{width:calc(100% - 12px);height:calc(100dvh - 12px);border-radius:14px}#tf-student-admin-dialog .tf-admin-dialog-header{padding:13px 15px}#tf-student-admin-dialog .tf-admin-dialog-help{padding:10px 15px;flex-wrap:wrap;gap:6px}}
+/* /TF_STUDENT_ADMIN_STYLES */
+
 </style>
 </head>
 <body>
@@ -2158,7 +2162,8 @@ button.wave-chapter-link[aria-pressed="true"]{border-color:var(--terra);backgrou
 
     <button class="login-btn" id="login-btn" onclick="doLogin()">進入學員空間</button>
     <div class="login-error" id="login-error"></div>
-    <div class="login-footer">TATA FLOW © 2026 · 學員限定</div>
+    <button type="button" class="tf-admin-entry" data-student-admin>管理學員</button>
+<div class="login-footer">TATA FLOW © 2026 · 學員限定</div>
   </div>
 </div>
 
@@ -3015,6 +3020,8 @@ document.addEventListener('DOMContentLoaded',function(){initCourseLibrary();rest
   <div class="sidebar-resizer" id="sidebarResizer" aria-hidden="true" title="拖曳調整側邊欄寬度，雙擊恢復預設"></div>
 
   <div class="sidebar-footer">
+<button type="button" class="tf-admin-entry" data-student-admin>管理學員</button>
+
     <button onclick="doLogout()" style="
       width:100%;padding:8px;margin-bottom:10px;
       background:none;border:1px solid var(--border);
@@ -3321,5 +3328,27 @@ function switchTab(pageId, tabIndex, el) {
 })();
 </script>
 
+<!-- TF_STUDENT_ADMIN_DIALOG -->
+<dialog id="tf-student-admin-dialog" aria-labelledby="tf-student-admin-title">
+  <header class="tf-admin-dialog-header"><div><span>TATA FLOW · ADMIN</span><h2 id="tf-student-admin-title">學員管理</h2></div><button type="button" id="tf-admin-close" aria-label="關閉學員管理">關閉</button></header>
+  <div class="tf-admin-dialog-help"><p>以課程名單擁有者的 Google 帳號管理學員。</p><a id="tf-admin-new-window" target="_blank" rel="noopener">另開管理頁</a></div>
+  <div id="tf-admin-frame-wrap"></div>
+</dialog>
+<!-- /TF_STUDENT_ADMIN_DIALOG -->
+
+<script>
+/* TF_STUDENT_ADMIN_SCRIPT */
+(()=>{'use strict';let key='',frame=null,opener=null;
+function wire(){const dialog=document.getElementById('tf-student-admin-dialog');if(!dialog)return;const wrap=document.getElementById('tf-admin-frame-wrap'),close=()=>dialog.close();
+function randomKey(){return crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return(c==='x'?r:(r&3|8)).toString(16);});}
+document.querySelectorAll('[data-student-admin]').forEach(button=>button.addEventListener('click',()=>{opener=button;wrap.replaceChildren();const backend=typeof API==='string'?API:'';document.getElementById('tf-admin-new-window').href=backend?backend+'?action=admin':'https://tatashih.github.io/TF-StudentPortal/';if(!backend){const p=document.createElement('p');p.className='tf-admin-preview-message';p.textContent='這是免登入課程預覽。請至正式課程網站使用學員管理功能。';wrap.append(p);}else{key=randomKey();frame=document.createElement('iframe');frame.title='TATA FLOW 學員管理';frame.src=backend+'?'+new URLSearchParams({action:'admin',embedKey:key});frame.setAttribute('allow','clipboard-write');wrap.append(frame);}dialog.showModal();}));
+document.getElementById('tf-admin-close').addEventListener('click',close);dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});dialog.addEventListener('close',()=>{wrap.replaceChildren();frame=null;key='';opener?.focus();});
+window.addEventListener('message',e=>{if(!dialog.open||!key||e.data?.type!=='TF_PORTAL_ADMIN_READY'||e.data.key!==key||!e.source)return;let origin;try{origin=new URL(e.origin);}catch{return;}if(origin.protocol!=='https:'||!(origin.hostname==='script.google.com'||origin.hostname==='script.googleusercontent.com'||origin.hostname.endsWith('-script.googleusercontent.com')))return;e.source.postMessage({type:'TF_PORTAL_ADMIN_CONNECT',key},e.origin);});
+if(new URLSearchParams(location.search).get('admin')==='1')document.querySelector('[data-student-admin]')?.click();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
+/* /TF_STUDENT_ADMIN_SCRIPT */
+
+</script>
 </body>
 </html>
